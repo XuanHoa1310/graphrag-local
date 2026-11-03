@@ -1,0 +1,1167 @@
+--- a/revision_pipeline.py
++++ b/revision_pipeline.py
+@@ -1,6 +1,8 @@
+ """Explicit, staged revision paths. No builder is run on import or by --help."""
+ from __future__ import annotations
+ 
++import sys
++sys.dont_write_bytecode = True
+ import argparse
+ import copy
+ import json
+@@ -14,7 +16,9 @@
+ ROOT = Path(__file__).resolve().parent
+ STAGES = ("graph", "communities", "index", "overview")
+ COLLECTIONS = ("chunks_bfs", "entities_bfs", "reports_bfs")
+-CODE_FILES = ("correction_layer.py", "entity_attributes.py", "revision_pipeline.py", "graphrag_core.py",
++INPUT_FILES = {"inputs/" + name + ".json" for name in (
++    "triples", "chunks", "canonical_map_baseline", "build_context", "extraction_summary", "config", "correction_manifest")}
++CODE_FILES = ("correction_layer.py", "entity_attributes.py", "revision_pipeline.py", "revision_safety.py", "graphrag_core.py",
+               "build_graph.py", "build_communities.py", "build_index.py", "visualize_graph.py",
+               "pipeline_common.py", "run_pipeline.py", "run.py", "ask.py", "dashboard.py", "dashboard/index.html")
+ DEPENDENCIES = {
+@@ -28,7 +32,7 @@
+     "index": {"requires": ["communities"], "outputs": [
+         "graph_bfs/knowledge_graph.gpickle", "graph_bfs/chunks.json", "graph_bfs/hierarchy.json",
+         "graph_bfs/community_reports.json", "graph_bfs/report_chunks.json", "graph_bfs/report_meta.json",
+-        "graph_bfs/build_info.json", "index_inventory.json"]},
++        "graph_bfs/build_info.json", "index_inventory.json", "embedding_fingerprint.json"]},
+     "overview": {"requires": ["index"], "outputs": ["graph_bfs/knowledge_graph_overview.html"]},
+ }
+ 
+@@ -83,6 +87,8 @@
+                     "inputs/extraction_summary.json": source_root / "intermediate/extraction_summary.json",
+                     "inputs/config.json": ROOT / "config.json", "inputs/correction_manifest.json": Path(manifest_path)}
+     payloads = {name: path.read_bytes() for name, path in source_files.items()}
++    require(all(path.read_bytes() == payloads[name] for name, path in source_files.items()),
++            "source changed during snapshot capture")
+     manifest = json.loads(payloads["inputs/correction_manifest.json"])
+     require(manifest["revision"] == root.name, "root name must equal correction revision")
+     # Preconditions are checked while everything is still read-only.
+@@ -96,6 +102,7 @@
+     for name, value in payloads.items():
+         _write(root, name, value, binary=True)
+     _state_write(root, state)
++    verify_revision(root)
+     return state
+ 
+ 
+@@ -108,6 +115,7 @@
+     require(state.get("status") == ("ready" if ready else "staging"), "revision is not in the required state")
+     if ready:
+         require(set(state["stages"]) == set(STAGES), "release stages incomplete")
++    require(set(state["inputs"]) == INPUT_FILES, "input snapshot inventory mismatch")
+     for relative, digest in state["inputs"].items():
+         require(sha256(revision_file(root, relative).read_bytes()) == digest, f"input drift: {relative}")
+     if check_code:
+@@ -119,6 +127,9 @@
+         require(set(entry["sha256"]) == set(DEPENDENCIES[stage]["outputs"]), "stage inventory mismatch")
+         for relative, digest in entry["sha256"].items():
+             require(sha256(revision_file(root, relative).read_bytes()) == digest, f"artifact drift: {relative}")
++    if ready:
++        from revision_safety import check_acceptance
++        check_acceptance(root, state)
+     return state
+ 
+ 
+@@ -134,6 +145,7 @@
+ 
+ 
+ def _complete(root, state, stage):
++    verify_revision(root)
+     state["stages"][stage] = dict(revision=root.name, sha256={relative: sha256(revision_file(root, relative).read_bytes())
+         for relative in DEPENDENCIES[stage]["outputs"]})
+     _state_write(root, state)
+@@ -209,13 +221,19 @@
+     check_revision_payload(root.name, graph, hierarchy, report_meta)
+     if before_model is not None:
+         before_model(config)
+-    model = load_embedding_model(config)
++    from revision_safety import fingerprint, check_fingerprint
++    model_config = dict(config, _revision_cache=str(revision_file(root, "cache/hf/hub")))
++    model = load_embedding_model(model_config)
++    model_fingerprint = fingerprint(model, config, root)
++    _write(root, "embedding_fingerprint.json", model_fingerprint)
++    check_fingerprint(model_fingerprint, config, root)
+     collections = core.index_pipeline(str(root), chunks, graph, model, reports, report_meta,
+                                      batch_size=int(config["embedding_batch_size"]), revision=root.name)
+     expected = dict(zip(COLLECTIONS, (len(chunks), len(graph), len(reports))))
+     check_collections(dict(zip(COLLECTIONS, collections)), root.name, expected)
+     _write(root, "index_inventory.json", dict(revision=root.name, collections={name: dict(revision=root.name, count=count)
+-        for name, count in expected.items()}, embedding_model=config["embedding_model"], config_sha256=state["inputs"]["inputs/config.json"]))
++        for name, count in expected.items()}, embedding_model=config["embedding_model"],
++        fingerprint_sha256=sha256(canonical_bytes(model_fingerprint)), config_sha256=state["inputs"]["inputs/config.json"]))
+     context = _read(root, "inputs/build_context.json")
+     core.save_pipeline_artifacts(str(root), graph, chunks, hierarchy, reports, report_chunks, report_meta,
+         dict(revision=root.name, signature=context["signature"], pdf_sha256=context["pdf_sha256"],
+@@ -236,6 +254,8 @@
+     root = build_root(root)
+     state = verify_revision(root)
+     require(set(state["stages"]) == set(STAGES), "cannot seal incomplete revision")
++    from revision_safety import check_acceptance
++    check_acceptance(root, state)
+     state["status"] = "ready"
+     _state_write(root, state)
+ 
+@@ -261,7 +281,7 @@
+ 
+ def main(argv=None):
+     parser = argparse.ArgumentParser(description=__doc__)
+-    parser.add_argument("action", choices=("init", "seal"))
++    parser.add_argument("action", choices=("init", "validate", "seal"))
+     parser.add_argument("--revision-root", required=True)
+     parser.add_argument("--source-root")
+     parser.add_argument("--manifest")
+@@ -271,6 +291,18 @@
+     if args.action == "init":
+         require(args.source_root and args.manifest, "init requires explicit source-root and manifest")
+         initialize_revision(args.revision_root, args.source_root, args.manifest)
++    elif args.action == "validate":
++        root = build_root(args.revision_root)
++        from revision_safety import prepare_environment, acceptance
++        prepare_environment(root)
++        state = verify_revision(root)
++        require(set(state["stages"]) == set(STAGES), "validation requires all stages")
++        database = revision_file(root, "chroma_db")
++        require((database / "chroma.sqlite3").is_file(), "missing candidate ChromaDB")
++        import chromadb
++        import graphrag_core as core
++        client = chromadb.PersistentClient(path=str(database))
++        _write(root, "acceptance.json", acceptance(root, core, client))
+     else:
+         seal_revision(args.revision_root)
+ 
+--- a/pipeline_common.py
++++ b/pipeline_common.py
+@@ -24,8 +24,14 @@
+     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+ 
+ ROOT = Path(__file__).resolve().parent
+-CONFIG = json.loads((ROOT / "config.json").read_text(encoding="utf-8-sig"))
+-PROJECT_DIR = (ROOT / CONFIG["project_dir"]).resolve()
++if os.environ.get("GRAPHRAG_REVISION_ROOT"):
++    from revision_pipeline import build_root, verify_revision, revision_file
++    PROJECT_DIR = build_root(os.environ["GRAPHRAG_REVISION_ROOT"])
++    verify_revision(PROJECT_DIR)
++    CONFIG = json.loads(revision_file(PROJECT_DIR, "inputs/config.json").read_bytes())
++else:
++    CONFIG = json.loads((ROOT / "config.json").read_text(encoding="utf-8-sig"))
++    PROJECT_DIR = (ROOT / CONFIG["project_dir"]).resolve()
+ DATA_DIR = ROOT / "data"
+ SOURCE_DIR = PROJECT_DIR / "source"
+ CHECKPOINT_DIR = PROJECT_DIR / "checkpoints"
+@@ -129,7 +135,11 @@
+     config = CONFIG if config is None else config
+     device = device_name(config)
+     model_kwargs = {"torch_dtype": torch.float16} if device == "cuda" else {}
+-    return SentenceTransformer(config["embedding_model"], device=device, model_kwargs=model_kwargs)
++    options = {}
++    if config.get("_revision_cache"):
++        options = {"cache_folder": config["_revision_cache"], "local_files_only": True,
++                   "trust_remote_code": False}
++    return SentenceTransformer(config["embedding_model"], device=device, model_kwargs=model_kwargs, **options)
+ 
+ 
+ def _ollama_ready() -> bool:
+@@ -171,7 +181,9 @@
+     tiktoken.get_encoding("cl100k_base")
+ 
+ 
+-def stop_ollama_model(config=None) -> None:
++def stop_ollama_model(config=None, *, explicitly_requested=False) -> None:
++    if not explicitly_requested:
++        raise RuntimeError("Stopping Ollama requires an explicit user request")
+     config = CONFIG if config is None else config
+     if shutil.which("ollama"):
+         subprocess.run(["ollama", "stop", config["model"]], check=False,
+--- a/build_graph.py
++++ b/build_graph.py
+@@ -1,9 +1,13 @@
+ """Staged graph builder; explicit revision root and execution flag required."""
++import sys
++sys.dont_write_bytecode = True
+ from revision_pipeline import graph_stage, stage_argument
+ 
+ 
+ def main(argv=None):
+     root = stage_argument("graph", argv)
++    from revision_safety import prepare_environment
++    prepare_environment(root)
+     from pipeline_common import core
+     graph_stage(root, core)
+ 
+--- a/build_communities.py
++++ b/build_communities.py
+@@ -1,9 +1,13 @@
+ """Staged communities builder; explicit revision root and execution flag required."""
++import sys
++sys.dont_write_bytecode = True
+ from revision_pipeline import communities_stage, stage_argument
+ 
+ 
+ def main(argv=None):
+     root = stage_argument("communities", argv)
++    from revision_safety import prepare_environment
++    prepare_environment(root)
+     from pipeline_common import core
+     communities_stage(root, core)
+ 
+--- a/build_index.py
++++ b/build_index.py
+@@ -1,16 +1,19 @@
+-"""Staged index builder; explicit revision root and execution flag required."""
++"""Staged index builder; no Ollama operations."""
++import sys
++sys.dont_write_bytecode = True
+ from revision_pipeline import index_stage, stage_argument
+ 
+ 
+ def prepare_model(config):
+-    from pipeline_common import stop_ollama_model, release_memory, memory_report
+-    stop_ollama_model(config)
++    from pipeline_common import release_memory, memory_report
+     release_memory()
+     memory_report("Before staged embeddings")
+ 
+ 
+ def main(argv=None):
+     root = stage_argument("index", argv)
++    from revision_safety import prepare_environment
++    prepare_environment(root)
+     from pipeline_common import core, load_embedding_model
+     index_stage(root, core, load_embedding_model, before_model=prepare_model)
+ 
+--- a/visualize_graph.py
++++ b/visualize_graph.py
+@@ -1,11 +1,13 @@
+ """Step 08: create the PyVis overview graph from the notebook."""
+-import networkx as nx
+-from pyvis.network import Network
++import sys
++sys.dont_write_bytecode = True
+ 
+-from pipeline_common import CONFIG, core, ram_guard
+ 
+ 
+ def make_network(graph, nodes, edge_rows, path, height="720px", seed=None):
++    import networkx as nx
++    from pyvis.network import Network
++    from pipeline_common import CONFIG, core
+     network = Network(height=height, width="100%", directed=True, cdn_resources="in_line")
+     network.toggle_physics(False)
+     nodes = set(nodes)
+@@ -25,6 +27,7 @@
+ 
+ 
+ def render_overview(graph, output, seed, config):
++    from pipeline_common import ram_guard
+     max_nodes, max_edges = 800, 2500
+     if graph.number_of_nodes() <= max_nodes:
+         overview_nodes = set(graph.nodes())
+@@ -47,6 +50,8 @@
+     from revision_pipeline import stage_argument, overview_stage, revision_file
+     import json
+     root = stage_argument("overview", argv)
++    from revision_safety import prepare_environment
++    prepare_environment(root)
+     config = json.loads(revision_file(root, "inputs/config.json").read_bytes())
+     overview_stage(root, lambda graph, output: render_overview(graph, output, int(config["random_seed"]), config))
+ 
+--- a/run_pipeline.py
++++ b/run_pipeline.py
+@@ -21,7 +21,7 @@
+ def run_step(number: int, revision_root=None) -> None:
+     script = ROOT / STEPS[number - 1]
+     print(f"\n{'=' * 80}\nBƯỚC {number}: {script.name}\n{'=' * 80}", flush=True)
+-    command = [sys.executable, str(script)]
++    command = [sys.executable, "-B", str(script)]
+     if revision_root is not None:
+         command += ["--revision-root", str(revision_root), "--execute-build"]
+     subprocess.run(command, cwd=ROOT, check=True)
+--- a/dashboard.py
++++ b/dashboard.py
+@@ -14,7 +14,7 @@
+ 
+ from pipeline_common import (
+     CONFIG, PROJECT_DIR, core, ensure_ollama, load_embedding_model,
+-    release_memory, stop_ollama_model,
++    release_memory,
+ )
+ 
+ ROOT = Path(__file__).resolve().parent
+@@ -147,7 +147,7 @@
+     if not question: raise ValueError("Câu hỏi không được để trống.")
+     with QUERY_LOCK:
+         started = time.perf_counter(); sources = max(3, min(10, int(body.get("sources", 6))))
+-        stop_ollama_model(); rag = engine()
++        rag = engine()
+         retrieval = rag.retrieve(question, k_final=sources)
+         retrieval["passages"] = sorted(
+             retrieval.get("passages", []),
+--- /dev/null
++++ b/revision_safety.py
+@@ -0,0 +1,362 @@
++"""Offline revision safety and acceptance checks; importing performs no I/O."""
++from __future__ import annotations
++
++import collections
++import importlib.metadata
++import json
++import math
++import os
++import re
++import sys
++import tempfile
++from pathlib import Path
++
++from correction_layer import apply_corrections, canonical_bytes, require, sha256, triple_signature
++
++PACKAGES = ("sentence-transformers", "transformers", "huggingface-hub", "tokenizers",
++            "torch", "chromadb", "tiktoken", "numpy", "networkx")
++ENV_PATHS = {"HF_HOME": "cache/hf", "HF_HUB_CACHE": "cache/hf/hub",
++             "HUGGINGFACE_HUB_CACHE": "cache/hf/hub", "HF_ASSETS_CACHE": "cache/hf/assets",
++             "HUGGINGFACE_ASSETS_CACHE": "cache/hf/assets", "HF_XET_CACHE": "cache/hf/xet",
++             "SENTENCE_TRANSFORMERS_HOME": "cache/hf/hub", "TRANSFORMERS_CACHE": "cache/hf/hub",
++             "TIKTOKEN_CACHE_DIR": "cache/tiktoken", "DATA_GYM_CACHE_DIR": "cache/tiktoken",
++             "TORCH_HOME": "cache/torch", "TORCH_EXTENSIONS_DIR": "cache/torch_extensions",
++             "TRITON_CACHE_DIR": "cache/triton", "NUMBA_CACHE_DIR": "cache/numba",
++             "XDG_CACHE_HOME": "cache/xdg", "TMP": "cache/tmp", "TEMP": "cache/tmp",
++             "TMPDIR": "cache/tmp", "CUDA_CACHE_PATH": "cache/cuda"}
++
++
++def inside(root, path):
++    root, path = Path(root).resolve(), Path(path).resolve()
++    require(path.is_relative_to(root) and path != root, f"write path outside revision: {path}")
++    return path
++
++
++def cache_environment(root):
++    values = {key: str(inside(root, Path(root) / relative)) for key, relative in ENV_PATHS.items()}
++    values.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1",
++                  ANONYMIZED_TELEMETRY="False", PYTHONDONTWRITEBYTECODE="1")
++    return values
++
++
++def prepare_environment(root):
++    """Builder process only. No external cache writes/downloads are approved."""
++    from revision_pipeline import build_root, verify_revision
++    root = build_root(root)
++    verify_revision(root)
++    # Imported libraries may have cached environment constants. Fail rather than guess.
++    require(not any(name in sys.modules for name in ("huggingface_hub", "transformers",
++                "sentence_transformers", "tiktoken", "torch", "chromadb")),
++            "cache policy must be installed before model/tokenizer/torch/Chroma imports")
++    values = cache_environment(root)
++    values["GRAPHRAG_REVISION_ROOT"] = str(root)
++    for key in ENV_PATHS:
++        inside(root, values[key]).mkdir(parents=True, exist_ok=True)
++    os.environ.update(values)
++    tempfile.tempdir = values["TEMP"]
++    sys.dont_write_bytecode = True
++    sys.addaudithook(write_guard(root))
++    return values
++
++
++def write_guard(root):
++    """Defense in depth for Python I/O; native DLL writes need an OS sandbox."""
++    def guard(event, args):
++        if event == "open":
++            path, mode, flags = args
++            writing = bool(flags & (os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | os.O_APPEND))
++            if writing:
++                if isinstance(path, int):
++                    require(path in (1, 2), "unapproved writable file descriptor")
++                else:
++                    inside(root, path)
++        elif event in ("os.mkdir", "os.remove", "os.rmdir", "os.chmod", "os.utime", "os.truncate"):
++            inside(root, args[0])
++        elif event in ("os.rename", "os.link", "os.symlink"):
++            inside(root, args[0])
++            inside(root, args[1])
++        elif event in ("subprocess.Popen", "os.system", "socket.connect", "socket.bind"):
++            require(False, f"revision build side effect forbidden: {event}")
++    return guard
++
++
++def package_versions():
++    versions = {}
++    for name in PACKAGES:
++        try:
++            versions[name] = importlib.metadata.version(name)
++        except importlib.metadata.PackageNotFoundError:
++            versions[name] = None
++    return versions
++
++
++def file_inventory(folder):
++    """Hash ordinary files; reject junction/symlink escape before reading."""
++    folder = Path(folder).resolve()
++    require(folder.is_dir(), f"missing directory: {folder}")
++    result = {}
++    for path in sorted(folder.rglob("*")):
++        inside(folder, path)
++        if path.is_file():
++            result[path.relative_to(folder).as_posix()] = sha256(path.read_bytes())
++    require(bool(result), f"empty directory: {folder}")
++    return result
++
++
++def fingerprint(model, config, root):
++    """Inspect an already loaded local model; never load or download one here."""
++    first = model[0]
++    auto = getattr(first, "auto_model", None)
++    model_config = getattr(auto, "config", None)
++    tokenizer = getattr(model, "tokenizer", None)
++    token_options = getattr(tokenizer, "init_kwargs", {}) or {}
++    model_commit = getattr(model_config, "_commit_hash", None)
++    token_commit = token_options.get("_commit_hash")
++    configs = {}
++    cache = inside(root, Path(root) / "cache/hf/hub")
++    if cache.exists():
++        for path in sorted(cache.rglob("*")):
++            inside(root, path)
++            if path.is_file() and path.suffix == ".json":
++                configs[path.relative_to(root).as_posix()] = sha256(path.read_bytes())
++    pooling = []
++    for name, module in model.named_children():
++        getter = getattr(module, "get_config_dict", None)
++        pooling.append({"module": name, "class": type(module).__module__ + "." + type(module).__name__,
++                        "config": getter() if getter else None})
++    return dict(schema_version=1, model_id=config["embedding_model"], model_revision=model_commit,
++                model_revision_verified=bool(re.fullmatch(r"[0-9a-f]{40}", model_commit or "")),
++                tokenizer_id=getattr(tokenizer, "name_or_path", None), tokenizer_revision=token_commit,
++                tokenizer_revision_verified=bool(re.fullmatch(r"[0-9a-f]{40}", token_commit or "")),
++                tokenizer_config={key: token_options.get(key) for key in
++                                  ("model_max_length", "padding_side", "truncation_side", "do_lower_case")},
++                max_seq_length=getattr(model, "max_seq_length", None), pooling=pooling,
++                prompts=getattr(model, "prompts", {}), default_prompt_name=getattr(model, "default_prompt_name", None),
++                truncate_dim=getattr(model, "truncate_dim", None),
++                report_tokenizer={"id": "cl100k_base", "fallback": "words-only-if-import-unavailable"},
++                packages=package_versions(), dimension=model.get_sentence_embedding_dimension(),
++                normalize=True, encode={"batch_size": int(config["embedding_batch_size"]),
++                                        "normalize_embeddings": True, "show_progress_bar": False},
++                device=str(model.device), dtype=str(model.dtype), config_files=configs)
++
++
++def check_fingerprint(value, config, root=None):
++    require(value.get("schema_version") == 1, "missing fingerprint schema")
++    require(value.get("model_id") == config["embedding_model"], "fingerprint model mismatch")
++    for key in ("model", "tokenizer"):
++        require(value.get(key + "_revision_verified") is True and
++                re.fullmatch(r"[0-9a-f]{40}", value.get(key + "_revision") or ""),
++                f"unverified {key} revision")
++    require(bool(value.get("tokenizer_id")) and bool(value.get("pooling")) and
++            all(row.get("config") is not None for row in value["pooling"]), "missing tokenizer/pooling fingerprint")
++    require(type(value.get("dimension")) is int and value["dimension"] > 0, "missing embedding dimension")
++    require(value.get("normalize") is True and value.get("encode") == {
++        "batch_size": int(config["embedding_batch_size"]), "normalize_embeddings": True,
++        "show_progress_bar": False}, "fingerprint encode mismatch")
++    require(bool(value.get("device")) and bool(value.get("dtype")), "missing device/dtype")
++    require(value.get("packages") == package_versions() and all(value["packages"].values()),
++            "fingerprint package mismatch or missing package")
++    require(bool(value.get("config_files")), "missing local model configuration hashes")
++    if root is not None:
++        for name, digest in value["config_files"].items():
++            path = inside(root, Path(root) / name)
++            require(sha256(path.read_bytes()) == digest, "model configuration drift")
++
++
++def validate_vectors(collection, expected, revision, dimension):
++    """Read a supplied client in bounded pages; no database is opened here."""
++    require((collection.metadata or {}).get("revision") == revision, "collection mixed revision")
++    require(collection.count() == len(expected), "collection count mismatch")
++    seen = set()
++    for offset in range(0, len(expected), 128):
++        rows = collection.get(limit=128, offset=offset, include=["documents", "metadatas", "embeddings"])
++        ids = rows.get("ids")
++        require(ids is not None and 0 < len(ids) <= 128, "missing collection IDs")
++        require(all(rows.get(key) is not None and len(rows[key]) == len(ids)
++                    for key in ("documents", "metadatas", "embeddings")), "missing vector/document/metadata")
++        for ident, document, metadata, vector in zip(ids, rows["documents"], rows["metadatas"], rows["embeddings"]):
++            require(ident in expected and ident not in seen, "unexpected/duplicate vector ID")
++            require((document, metadata) == expected[ident], "vector document/metadata mismatch")
++            require(vector is not None and len(vector) == dimension and
++                    all(math.isfinite(float(x)) for x in vector), "missing/nonfinite/wrong dimension vector")
++            require(abs(sum(float(x) ** 2 for x in vector) - 1.0) <= 0.01, "vector normalization mismatch")
++            seen.add(ident)
++    require(seen == set(expected), "missing vector IDs")
++
++
++def validate_graph(graph, resolved, effective, canonical, attributes, revision, core):
++    """Independent metadata accounting; does not invoke any builder."""
++    require(graph.graph.get("revision") == revision, "graph mixed revision")
++    require(len(resolved) == len(effective), "resolved multiplicity mismatch")
++    for raw, record in zip(effective, resolved):
++        require(all(record.get(k) == v for k, v in raw.items()) and
++                record.get("raw_signature") == triple_signature(raw), "resolved raw/provenance mismatch")
++        for field in ("entity1", "entity2"):
++            require(record.get(field + "_c") == canonical.get(raw[field]), "resolved canonical mismatch")
++    votes, mentions, aliases = (collections.defaultdict(collections.Counter) for _ in range(3))
++    contexts, edges = collections.defaultdict(list), {}
++    for t in resolved:
++        a, b = t["entity1_c"], t["entity2_c"]
++        if core.fold(a) == core.fold(b):
++            continue
++        for node, side in ((a, "entity1"), (b, "entity2")):
++            votes[node][t[side + "_type"]] += 1
++            mentions[node][t["source_chunk_id"]] += 1
++            aliases[node][t[side]] += 1
++            if t["evidence"] not in contexts[node]:
++                contexts[node].append(t["evidence"])
++        key = (a, b, core.relation_core(t["relation"]), t["source_chunk_id"])
++        edges.setdefault(key, dict(relation=t["relation"], predicate=re.sub(r"\s+", "_", core.fold(t["relation"])),
++                                   source_chunk=t["source_chunk_id"], evidence=t["evidence"], pages=t.get("pages", []), kind="extracted"))
++    require(set(graph) == set(votes), "graph node inventory mismatch")
++    actual = {}
++    for a, b, data in graph.edges(data=True):
++        key = (a, b, core.relation_core(data.get("relation", "")), data.get("source_chunk"))
++        require(key not in actual, "duplicate graph edge")
++        actual[key] = {k: data.get(k) for k in ("relation", "predicate", "source_chunk", "evidence", "pages", "kind")}
++    require(actual == edges, "graph edge/provenance differs from effective triples")
++    for node, data in graph.nodes(data=True):
++        props = attributes["nodes"].get(node, {})
++        expected_aliases = [n for n, _ in aliases[node].most_common() if core.fold(n) != core.fold(node)]
++        for name in props.get("names", []):
++            if name["value"] != node and name["value"] not in expected_aliases:
++                expected_aliases.append(name["value"])
++        require(data.get("type") == votes[node].most_common(1)[0][0] and
++                data.get("mentions") == dict(mentions[node]) and data.get("contexts") == contexts[node][:8] and
++                data.get("aliases") == expected_aliases, "graph metadata mismatch")
++        for key in ("names", "background"):
++            require(data.get(key, []) == props.get(key, []), "attribute provenance mismatch")
++
++
++def acceptance(root, core, client):
++    """Future explicit candidate validation. Caller supplies a candidate-only client."""
++    import pickle
++    from revision_pipeline import verify_revision, STAGES, COLLECTIONS, _read, revision_file
++    from entity_attributes import check_canonical_map, report_evidence_rows
++    state = verify_revision(root)
++    require(set(state["stages"]) == set(STAGES), "acceptance requires all stages")
++    load = lambda name: _read(root, name)
++    result = apply_corrections(revision_file(root, "inputs/triples.json").read_bytes(),
++        revision_file(root, "inputs/chunks.json").read_bytes(), revision_file(root, "inputs/correction_manifest.json").read_bytes())
++    for key, value in result.items():
++        require(load("corrections/" + key + ".json") == value, "correction audit/effective/attribute drift")
++    effective, attributes = result["effective_triples"], result["entity_attributes"]
++    canonical = load("intermediate/canonical_map.json")
++    removed = {r["original"][field] for r in result["correction_audit"]["records"] if r["action"] != "keep"
++               for field in ("entity1", "entity2")} - {t[field] for t in effective for field in ("entity1", "entity2")}
++    check_canonical_map(canonical, load("inputs/canonical_map_baseline.json"), removed)
++    resolved = load("intermediate/resolved_triples.json")
++    graphs = [pickle.loads(revision_file(root, name).read_bytes()) for name in
++              ("intermediate/knowledge_graph_stage.gpickle", "intermediate/knowledge_graph_community.gpickle", "graph_bfs/knowledge_graph.gpickle")]
++    for graph in graphs:
++        validate_graph(graph, resolved, effective, canonical, attributes, root.name, core)
++        core.validate_knowledge_graph(graph, load("inputs/chunks.json"))
++    graph = graphs[-1]
++    for name in ("hierarchy", "community_reports", "report_chunks", "report_meta"):
++        require(load("graph_bfs/" + name + ".json") == load("intermediate/" + name + ".json"), "snapshot report/hierarchy mismatch")
++    hierarchy, reports, report_chunks, meta = [load("graph_bfs/" + name + ".json") for name in
++                                            ("hierarchy", "community_reports", "report_chunks", "report_meta")]
++    require(set(reports) == set(report_chunks) == set(meta) and bool(hierarchy), "report inventory missing")
++    require({entry.get("community_id") for entry in meta.values()} == set(hierarchy), "missing community reports")
++    chunks = load("inputs/chunks.json")
++    require(load("graph_bfs/chunks.json") == chunks, "snapshot chunks mismatch")
++    chunk_map = {item["chunk_id"]: item for item in chunks}
++    validate_hierarchy(graph, hierarchy, root.name)
++    for rid, text in reports.items():
++        info = meta[rid]
++        require(info.get("revision") == root.name and info["community_id"] in hierarchy, "report mixed revision/community")
++        community = hierarchy[info["community_id"]]
++        require(info.get("level") == community["level"] and info.get("parent") == (community["parent"] or ""),
++                "report hierarchy metadata mismatch")
++        lines = text.splitlines()
++        require(len(lines) >= 3 and lines[0] == f"Community {info['community_id']}; level={info['level']}; parent={community['parent']}"
++                and lines[1].startswith("Entities: ") and lines[2] == "Evidence:", "report header mismatch")
++        require(all(node in community["nodes"] for node in lines[1][len("Entities: "):].split("; ") if node),
++                "report entity outside community")
++        allowed = list(report_evidence_rows(graph, set(hierarchy[info["community_id"]]["nodes"])))
++        cited = []
++        for line in text.splitlines()[3:]:
++            match = re.fullmatch(r"\[([^|]+)\|([^\]]*)\] (.+)", line)
++            require(match is not None, "missing report provenance")
++            chunk, pages, evidence = match.groups()
++            require(chunk in chunk_map and any(chunk == src and pages == core.page_label(ps) and evidence in ev
++                    for src, ps, ev in allowed), "report evidence not grounded in effective graph")
++            if chunk not in cited:
++                cited.append(chunk)
++        require(bool(cited) or not allowed, "missing report provenance")
++        require(cited == report_chunks[rid], "report chunk provenance mismatch")
++    config = load("inputs/config.json")
++    fp = load("embedding_fingerprint.json")
++    check_fingerprint(fp, config, root)
++    inventory = load("index_inventory.json")
++    require(inventory.get("fingerprint_sha256") == sha256(canonical_bytes(fp)), "index fingerprint mismatch")
++    build_info = load("graph_bfs/build_info.json")
++    context = load("inputs/build_context.json")
++    require(build_info.get("revision") == root.name, "build info mixed revision")
++    require(build_info.get("correction_manifest_sha256") == state["inputs"]["inputs/correction_manifest.json"] and
++            build_info.get("signature") == context["signature"] and build_info.get("pdf_sha256") == context["pdf_sha256"],
++            "build info source fingerprint mismatch")
++    require(inventory.get("revision") == root.name and inventory.get("config_sha256") == state["inputs"]["inputs/config.json"],
++            "index inventory revision/config mismatch")
++    require(set(inventory.get("collections", {})) == set(COLLECTIONS), "missing collection inventory")
++    for name, count in zip(COLLECTIONS, (len(chunks), len(graph), len(reports))):
++        require(inventory["collections"][name] == {"revision": root.name, "count": count}, "index inventory count/revision mismatch")
++    expected = {"chunks_bfs": {t["chunk_id"]: (t["text"], {"revision": root.name, "doc_name": t["doc_name"],
++        "position": t["position"], "pages": core.page_label(t.get("pages", []))}) for t in chunks},
++        "entities_bfs": {f"entity_{i}": (n, {"revision": root.name, "type": graph.nodes[n].get("type", ""),
++            "community_id": str(graph.nodes[n].get("community_id", ""))}) for i, n in enumerate(graph)},
++        "reports_bfs": {f"report_{rid}": (text, {"revision": root.name, "report_id": str(rid),
++            "community_id": str(meta[rid]["community_id"]), "level": int(meta[rid]["level"]),
++            "parent": str(meta[rid]["parent"] or ""), "part": int(meta[rid]["part"])}) for rid, text in reports.items()}}
++    require({getattr(x, "name", x) for x in client.list_collections()} == set(COLLECTIONS), "unexpected Chroma collections")
++    for name in COLLECTIONS:
++        validate_vectors(client.get_collection(name), expected[name], root.name, fp["dimension"])
++    require(not list(root.rglob("*.tmp")), "partial temporary artifact")
++    registered = {"revision.json", "acceptance.json"} | set(state["inputs"])
++    for entry in state["stages"].values():
++        registered.update(entry["sha256"])
++    for path in root.rglob("*"):
++        inside(root, path)
++        relative = path.relative_to(root).as_posix()
++        require(not path.is_file() or relative in registered or relative.startswith(("cache/", "chroma_db/")),
++                f"unregistered partial artifact: {relative}")
++    return dict(schema_version=1, revision=root.name, passed=True,
++                stages=state["stages"], inputs=state["inputs"], code_sha256=state["code_sha256"],
++                fingerprint_sha256=sha256(canonical_bytes(fp)), chroma_sha256=file_inventory(inside(root, root / "chroma_db")))
++
++
++def validate_hierarchy(graph, hierarchy, revision):
++    roots = [entry for entry in hierarchy.values() if entry.get("level") == 0]
++    require(len(roots) == 1 and set(roots[0]["nodes"]) == set(graph) and not roots[0].get("parent"),
++            "hierarchy root coverage mismatch")
++    for cid, entry in hierarchy.items():
++        require(entry.get("revision") == revision and entry.get("id") == cid and
++                len(entry["nodes"]) == len(set(entry["nodes"])) and set(entry["nodes"]) <= set(graph),
++                "hierarchy mixed revision/nodes")
++        if entry["level"]:
++            parent = hierarchy.get(entry.get("parent"))
++            require(parent is not None and parent["level"] == entry["level"] - 1 and
++                    set(entry["nodes"]) <= set(parent["nodes"]), "hierarchy parent mismatch")
++        if entry["level"] in (1, 2):
++            field = "community_l1" if entry["level"] == 1 else "community_l2"
++            require(all(graph.nodes[n].get(field) == cid for n in entry["nodes"]), "graph community mismatch")
++            if entry["level"] == 2:
++                require(all(graph.nodes[n].get("community_id") == cid for n in entry["nodes"]), "graph leaf mismatch")
++    for level in (1, 2):
++        members = [n for row in hierarchy.values() if row["level"] == level for n in row["nodes"]]
++        require(len(members) == len(set(members)) and set(members) == set(graph), "hierarchy partition coverage mismatch")
++
++
++def check_acceptance(root, state):
++    path = inside(root, root / "acceptance.json")
++    require(path.is_file(), "acceptance validation has not run")
++    result = json.loads(path.read_bytes())
++    require(result.get("schema_version") == 1 and result.get("revision") == root.name and
++            result.get("passed") is True, "missing/failed acceptance evidence")
++    for key in ("stages", "inputs", "code_sha256"):
++        require(result.get(key) == state[key], "acceptance evidence drift")
++    require(result.get("chroma_sha256") == file_inventory(inside(root, root / "chroma_db")), "Chroma changed after validation")
++    config = json.loads((root / "inputs/config.json").read_bytes())
++    fp = json.loads((root / "embedding_fingerprint.json").read_bytes())
++    check_fingerprint(fp, config, root)
++    require(result.get("fingerprint_sha256") == sha256(canonical_bytes(fp)), "acceptance fingerprint drift")
+--- /dev/null
++++ b/tests/test_revision_safety.py
+@@ -0,0 +1,324 @@
++"""Pure fixtures only: no builder, real model, Ollama or database client."""
++import ast
++import copy
++import json
++import math
++import os
++import sys
++import tempfile
++import types
++import unittest
++from pathlib import Path
++from unittest.mock import Mock, patch
++
++ROOT = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(ROOT))
++import correction_layer as correction
++import revision_pipeline as revision
++import revision_safety as safety
++import graphrag_core as core
++from test_revision_integration import correction_fixture
++
++
++class SafetyTests(unittest.TestCase):
++    def setUp(self):
++        self.temp = tempfile.TemporaryDirectory()
++        self.addCleanup(self.temp.cleanup)
++        self.root = Path(self.temp.name)
++        self.config = dict(embedding_model="fixture", embedding_batch_size=4)
++
++    def fp(self):
++        return dict(schema_version=1, model_id="fixture", model_revision="a" * 40,
++                    model_revision_verified=True, tokenizer_id="fixture-tokenizer",
++                    tokenizer_revision="b" * 40, tokenizer_revision_verified=True,
++                    pooling=[dict(config={})], dimension=2, normalize=True,
++                    encode=dict(batch_size=4, normalize_embeddings=True, show_progress_bar=False),
++                    device="cpu", dtype="torch.float32", packages=safety.package_versions(),
++                    config_files={"cache/config.json": "a" * 64})
++
++    def collection(self):
++        expected = {"id": ("document", {"revision": "r1"})}
++        rows = dict(ids=["id"], documents=["document"], metadatas=[{"revision": "r1"}], embeddings=[[1., 0.]])
++        client = types.SimpleNamespace(metadata={"revision": "r1"}, count=lambda: 1,
++                                       get=Mock(return_value=rows))
++        return client, expected, rows
++
++    def graph_fixture(self, revision_name=None):
++        raw_data, chunk_data, manifest_data = correction_fixture()
++        manifest = json.loads(manifest_data)
++        if revision_name:
++            manifest["revision"] = revision_name
++        result = correction.apply_corrections(raw_data, chunk_data, correction.canonical_bytes(manifest))
++        raw = result["effective_triples"][0]
++        a, b = raw["entity1"], raw["entity2"]
++        canonical = {a: a, b: b}
++        resolved = [dict(raw, raw_signature=correction.triple_signature(raw), entity1_c=a, entity2_c=b)]
++        import networkx as nx
++        graph = nx.MultiDiGraph(revision=result["entity_attributes"]["revision"])
++        for node, side in ((a, "entity1"), (b, "entity2")):
++            graph.add_node(node, type=raw[side + "_type"], mentions={raw["source_chunk_id"]: 1},
++                           contexts=[raw["evidence"]], aliases=[])
++        import re
++        graph.add_edge(a, b, relation=raw["relation"], predicate=re.sub(r"\s+", "_", core.fold(raw["relation"])),
++                       source_chunk=raw["source_chunk_id"], evidence=raw["evidence"], pages=raw["pages"], kind="extracted")
++        from entity_attributes import attach_attributes
++        attach_attributes(graph, result["entity_attributes"], canonical, graph.graph["revision"])
++        return graph, resolved, result["effective_triples"], canonical, result["entity_attributes"], graph.graph["revision"], core
++
++    def test_default_index_does_not_stop_or_call_ollama(self):
++        import build_index
++        common = types.ModuleType("pipeline_common")
++        common.release_memory, common.memory_report, common.stop_ollama_model = Mock(), Mock(), Mock()
++        with patch.dict(sys.modules, {"pipeline_common": common}):
++            build_index.prepare_model({})
++        common.stop_ollama_model.assert_not_called()
++        tree = ast.parse((ROOT / "build_index.py").read_text())
++        self.assertNotIn("stop_ollama_model", ast.dump(tree))
++
++    def test_stop_helper_requires_explicit_request_without_importing_runtime(self):
++        tree = ast.parse((ROOT / "pipeline_common.py").read_text(encoding="utf-8"))
++        func = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "stop_ollama_model")
++        namespace = {"CONFIG": {}, "shutil": Mock(), "subprocess": Mock()}
++        exec(compile(ast.Module(body=[func], type_ignores=[]), "fixture", "exec"), namespace)
++        with self.assertRaisesRegex(RuntimeError, "explicit user request"):
++            namespace["stop_ollama_model"]({})
++        namespace["subprocess"].run.assert_not_called()
++
++    def test_all_cache_paths_are_inside_root_and_offline(self):
++        env = safety.cache_environment(self.root)
++        for key in safety.ENV_PATHS:
++            self.assertTrue(Path(env[key]).is_relative_to(self.root))
++        self.assertEqual(env["HF_HUB_OFFLINE"], "1")
++        self.assertFalse((self.root / "cache").exists())
++
++    def test_write_escape_and_network_process_side_effects_rejected(self):
++        guard = safety.write_guard(self.root)
++        guard("open", (str(self.root / "inside"), "w", os.O_WRONLY))
++        guard("open", (str(self.root.parent / "read-only"), "r", 0))
++        for event, args in [("open", (str(self.root.parent / "outside"), "w", os.O_WRONLY)),
++                            ("os.mkdir", (str(self.root.parent / "outside"),)),
++                            ("os.rename", (str(self.root / "inside"), str(self.root.parent / "outside"))),
++                            ("socket.connect", ()), ("subprocess.Popen", ())]:
++            with self.subTest(event=event), self.assertRaises(correction.CorrectionError):
++                guard(event, args)
++
++    def test_missing_or_changed_fingerprint_fails(self):
++        safety.check_fingerprint(self.fp(), self.config)
++        for key, value in [("model_revision", None), ("tokenizer_revision_verified", False),
++                           ("model_id", "other"), ("dimension", None), ("encode", {}),
++                           ("pooling", []), ("config_files", {}), ("packages", {})]:
++            fp = self.fp()
++            fp[key] = value
++            with self.subTest(key=key), self.assertRaises(correction.CorrectionError):
++                safety.check_fingerprint(fp, self.config)
++
++    def test_config_hash_drift_fails(self):
++        fp = self.fp()
++        (self.root / "cache").mkdir()
++        (self.root / "cache/config.json").write_text("{}")
++        with self.assertRaisesRegex(correction.CorrectionError, "configuration drift"):
++            safety.check_fingerprint(fp, self.config, self.root)
++
++    def test_fingerprint_unknown_revision_is_not_claimed_verified(self):
++        first = types.SimpleNamespace(auto_model=types.SimpleNamespace(config=types.SimpleNamespace()))
++        class FakeModel:
++            tokenizer = types.SimpleNamespace(name_or_path="local", init_kwargs={})
++            max_seq_length, device, dtype = 512, "cpu", "float32"
++            def __getitem__(self, index): return first
++            def named_children(self): return []
++            def get_sentence_embedding_dimension(self): return 2
++        fp = safety.fingerprint(FakeModel(), self.config, self.root)
++        self.assertIsNone(fp["model_revision"])
++        self.assertFalse(fp["model_revision_verified"])
++        with self.assertRaises(correction.CorrectionError):
++            safety.check_fingerprint(fp, self.config)
++
++    def test_vector_fixture_passes_without_chroma(self):
++        col, expected, _ = self.collection()
++        safety.validate_vectors(col, expected, "r1", 2)
++        self.assertNotIn("chromadb", sys.modules)
++
++    def test_missing_nonfinite_wrong_dimension_or_unnormalized_vector_fails(self):
++        for vector in (None, [1.], [math.nan, 0.], [math.inf, 0.], [2., 0.]):
++            col, expected, rows = self.collection()
++            rows["embeddings"] = None if vector is None else [vector]
++            with self.subTest(vector=vector), self.assertRaises(correction.CorrectionError):
++                safety.validate_vectors(col, expected, "r1", 2)
++
++    def test_vector_ids_documents_metadata_and_revision_are_exact(self):
++        for key, value in [("ids", ["other"]), ("documents", ["other"]),
++                           ("metadatas", [None]), ("metadatas", [{"revision": "r2"}])]:
++            col, expected, rows = self.collection()
++            rows[key] = value
++            with self.subTest(key=key), self.assertRaises(correction.CorrectionError):
++                safety.validate_vectors(col, expected, "r1", 2)
++        col, expected, _ = self.collection()
++        col.metadata["revision"] = "r2"
++        with self.assertRaises(correction.CorrectionError):
++            safety.validate_vectors(col, expected, "r1", 2)
++
++    def test_graph_metadata_is_recomputed_without_builder(self):
++        args = self.graph_fixture()
++        with patch.object(core, "build_graph", side_effect=AssertionError("builder forbidden")):
++            safety.validate_graph(*args)
++        node = next(iter(args[0]))
++        args[0].nodes[node]["mentions"]["quarantined-source"] = 1
++        with self.assertRaisesRegex(correction.CorrectionError, "metadata"):
++            safety.validate_graph(*args)
++
++    def test_missing_attribute_or_edge_provenance_and_mixed_graph_revision_fail(self):
++        for change in ("attribute", "edge", "revision"):
++            args = self.graph_fixture()
++            graph = args[0]
++            if change == "attribute":
++                del graph.nodes[next(iter(graph))]["names"][0]["sources"]
++            elif change == "edge":
++                next(iter(graph.edges(data=True)))[2].pop("evidence")
++            else:
++                graph.graph["revision"] = "other"
++            with self.subTest(change=change), self.assertRaises(correction.CorrectionError):
++                safety.validate_graph(*args)
++
++    def test_ready_rejected_without_acceptance_even_with_stages(self):
++        state = dict(stages={stage: {} for stage in revision.STAGES})
++        with patch.object(revision, "build_root", return_value=self.root), \
++             patch.object(revision, "verify_revision", return_value=state), \
++             patch.object(revision, "_state_write") as write:
++            with self.assertRaisesRegex(correction.CorrectionError, "has not run"):
++                revision.seal_revision(self.root)
++        write.assert_not_called()
++
++    def test_acceptance_evidence_must_match_revision_and_input_hashes(self):
++        state = dict(stages={}, inputs={"input": "hash"}, code_sha256={})
++        for result in ({}, dict(schema_version=1, revision=self.root.name, passed=True,
++                               stages={}, inputs={"input": "changed"}, code_sha256={})): 
++            (self.root / "acceptance.json").write_text(json.dumps(result))
++            with self.assertRaises(correction.CorrectionError):
++                safety.check_acceptance(self.root, state)
++
++    def acceptance_fixture(self):
++        import pickle
++        args = self.graph_fixture(self.root.name)
++        graph, resolved, effective, canonical, attributes, rev, _ = args
++        raw, chunks_bytes, manifest_bytes = correction_fixture()
++        manifest = json.loads(manifest_bytes)
++        manifest["revision"] = rev
++        chunks = json.loads(chunks_bytes)
++        result = correction.apply_corrections(raw, chunks_bytes, correction.canonical_bytes(manifest))
++        hierarchy = {}
++        for level, cid, parent in ((0, "root", None), (1, "l1", "root"), (2, "l2", "l1")):
++            hierarchy[cid] = dict(id=cid, level=level, parent=parent, nodes=list(graph), revision=rev)
++        for node in graph:
++            graph.nodes[node].update(community_l1="l1", community_l2="l2", community_id="l2")
++        evidence = effective[0]["evidence"]
++        chunk_id = effective[0]["source_chunk_id"]
++        pages = core.page_label(effective[0]["pages"])
++        reports, report_chunks, meta = {}, {}, {}
++        for cid, h in hierarchy.items():
++            rid = cid + "::part::0"
++            reports[rid] = f"Community {cid}; level={h['level']}; parent={h['parent']}\nEntities: " + "; ".join(graph) + f"\nEvidence:\n[{chunk_id}|{pages}] {evidence}"
++            report_chunks[rid] = [chunk_id]
++            meta[rid] = dict(community_id=cid, level=h["level"], parent=h["parent"] or "", part=0, revision=rev)
++        fp = self.fp()
++        fp["config_files"] = {"cache/config.json": correction.sha256(b"{}")}
++        payloads = {"inputs/triples.json": json.loads(raw), "inputs/chunks.json": chunks,
++                    "inputs/correction_manifest.json": manifest, "inputs/config.json": self.config,
++                    "inputs/canonical_map_baseline.json": canonical,
++                    "inputs/build_context.json": dict(signature="fixture", pdf_sha256="fixture"),
++                    "inputs/extraction_summary.json": {}, "intermediate/resolved_triples.json": resolved,
++                    "intermediate/canonical_map.json": canonical, "embedding_fingerprint.json": fp}
++        payloads.update({"corrections/" + key + ".json": value for key, value in result.items()})
++        for prefix in ("intermediate/", "graph_bfs/"):
++            payloads.update({prefix + name + ".json": value for name, value in
++                (("hierarchy", hierarchy), ("community_reports", reports), ("report_chunks", report_chunks), ("report_meta", meta))})
++        payloads["graph_bfs/chunks.json"] = chunks
++        state = dict(stages={stage: {"revision": rev, "sha256": {}} for stage in revision.STAGES},
++                     inputs={"inputs/config.json": correction.sha256(correction.canonical_bytes(self.config)),
++                             "inputs/correction_manifest.json": correction.sha256(correction.canonical_bytes(manifest))},
++                     code_sha256={})
++        payloads["graph_bfs/build_info.json"] = dict(revision=rev, signature="fixture", pdf_sha256="fixture",
++            correction_manifest_sha256=state["inputs"]["inputs/correction_manifest.json"])
++        payloads["index_inventory.json"] = dict(revision=rev, config_sha256=state["inputs"]["inputs/config.json"],
++            fingerprint_sha256=correction.sha256(correction.canonical_bytes(fp)), collections={name: dict(revision=rev, count=count)
++            for name, count in zip(revision.COLLECTIONS, (len(chunks), len(graph), len(reports)))})
++        for name, value in payloads.items():
++            path = self.root / name
++            path.parent.mkdir(parents=True, exist_ok=True)
++            path.write_bytes(correction.canonical_bytes(value))
++            if name not in state["inputs"]:
++                state["stages"]["graph"]["sha256"][name] = correction.sha256(path.read_bytes())
++        for name in ("intermediate/knowledge_graph_stage.gpickle", "intermediate/knowledge_graph_community.gpickle", "graph_bfs/knowledge_graph.gpickle"):
++            (self.root / name).write_bytes(pickle.dumps(graph))
++            state["stages"]["graph"]["sha256"][name] = correction.sha256((self.root / name).read_bytes())
++        (self.root / "inputs/triples.json").write_bytes(raw)
++        (self.root / "inputs/chunks.json").write_bytes(chunks_bytes)
++        for name in revision.INPUT_FILES:
++            state["inputs"][name] = correction.sha256((self.root / name).read_bytes())
++            state["stages"]["graph"]["sha256"].pop(name, None)
++        (self.root / "cache").mkdir()
++        (self.root / "cache/config.json").write_bytes(b"{}")
++        (self.root / "chroma_db").mkdir()
++        (self.root / "chroma_db/fixture.dat").write_bytes(b"not a database")
++        expected = {
++            "chunks_bfs": {t["chunk_id"]: (t["text"], dict(revision=rev, doc_name=t["doc_name"], position=t["position"], pages=core.page_label(t["pages"]))) for t in chunks},
++            "entities_bfs": {f"entity_{i}": (n, dict(revision=rev, type=graph.nodes[n]["type"], community_id="l2")) for i, n in enumerate(graph)},
++            "reports_bfs": {f"report_{rid}": (text, dict(revision=rev, report_id=rid, community_id=meta[rid]["community_id"], level=meta[rid]["level"], parent=meta[rid]["parent"], part=0)) for rid, text in reports.items()}}
++        cols = {}
++        for name, rows in expected.items():
++            values = dict(ids=list(rows), documents=[r[0] for r in rows.values()], metadatas=[r[1] for r in rows.values()], embeddings=[[1., 0.] for _ in rows])
++            cols[name] = types.SimpleNamespace(metadata={"revision": rev}, count=Mock(return_value=len(rows)), get=Mock(return_value=values))
++        client = types.SimpleNamespace(list_collections=lambda: list(cols), get_collection=lambda name: cols[name])
++        return state, client, cols
++
++    def test_complete_acceptance_fixture_and_seal_gate_without_any_builder(self):
++        state, client, _ = self.acceptance_fixture()
++        with patch.object(revision, "verify_revision", return_value=state), \
++             patch.object(core, "build_graph", side_effect=AssertionError("builder forbidden")), \
++             patch.object(core, "build_hierarchy", side_effect=AssertionError("builder forbidden")), \
++             patch.object(core, "index_pipeline", side_effect=AssertionError("builder forbidden")):
++            result = safety.acceptance(self.root, core, client)
++        (self.root / "acceptance.json").write_bytes(correction.canonical_bytes(result))
++        safety.check_acceptance(self.root, state)
++        (self.root / "chroma_db/fixture.dat").write_bytes(b"drift")
++        with self.assertRaisesRegex(correction.CorrectionError, "Chroma changed"):
++            safety.check_acceptance(self.root, state)
++
++    def test_acceptance_rejects_missing_metadata_before_any_collection_read(self):
++        state, client, cols = self.acceptance_fixture()
++        (self.root / "graph_bfs/report_meta.json").write_text("{}")
++        with patch.object(revision, "verify_revision", return_value=state), self.assertRaises(correction.CorrectionError):
++            safety.acceptance(self.root, core, client)
++        for col in cols.values():
++            col.get.assert_not_called()
++
++    def test_acceptance_rejects_missing_vectors(self):
++        state, client, cols = self.acceptance_fixture()
++        cols["entities_bfs"].get.return_value["embeddings"] = None
++        with patch.object(revision, "verify_revision", return_value=state), self.assertRaisesRegex(correction.CorrectionError, "missing vector"):
++            safety.acceptance(self.root, core, client)
++
++    def test_acceptance_rejects_report_with_no_provenance_even_if_chunk_list_is_empty(self):
++        state, client, _ = self.acceptance_fixture()
++        for prefix in ("intermediate/", "graph_bfs/"):
++            path = self.root / (prefix + "community_reports.json")
++            reports = json.loads(path.read_bytes())
++            first = next(iter(reports))
++            reports[first] = "\n".join(reports[first].splitlines()[:3])
++            path.write_text(json.dumps(reports), encoding="utf-8")
++            path = self.root / (prefix + "report_chunks.json")
++            chunks = json.loads(path.read_bytes())
++            chunks[first] = []
++            path.write_text(json.dumps(chunks), encoding="utf-8")
++        with patch.object(revision, "verify_revision", return_value=state), self.assertRaisesRegex(correction.CorrectionError, "missing report provenance"):
++            safety.acceptance(self.root, core, client)
++
++    def test_hierarchy_mixed_revision_or_wrong_membership_fails(self):
++        args = self.graph_fixture()
++        graph = args[0]
++        hierarchy = {"root": dict(id="root", level=0, parent=None, nodes=list(graph), revision="other")}
++        with self.assertRaises(correction.CorrectionError):
++            safety.validate_hierarchy(graph, hierarchy, args[-2])
++
++
++if __name__ == "__main__":
++    unittest.main()
+--- /dev/null
++++ b/corrections/SAFETY_3A.md
+@@ -0,0 +1,125 @@
++# Revision build safety, batch 3A (2026-11-04)
++
++Code and fixture tests only. No revision was initialized, no builder/model/Ollama
++was executed and no Chroma client was opened during this batch. This is not build
++approval or a release activation plan. The existing live config/artifacts remain.
++
++## Changes and execution contract
++
++- build_index.prepare_model no longer stops Ollama. Dashboard query also no longer
++  stops it. The remaining pipeline_common helper refuses calls without the explicit
++  keyword explicitly_requested=True; no automatic caller remains.
++- All staged entrypoints install revision_safety.prepare_environment before model,
++  torch, tokenizer or Chroma imports. Already-imported cache-sensitive libraries
++  cause refusal. Entry scripts and subprocesses disable bytecode writes.
++- pipeline_common reads the snapshot config when GRAPHRAG_REVISION_ROOT is set.
++  No stage re-reads the live config to select build inputs or outputs.
++- initialize_revision captures and checks source bytes twice before writing; this
++  detects a concurrent change, but is NOT a substitute for a consistent backup or
++  writer coordination. Every stage verifies input/code/previous output hashes;
++  _complete checks them again. The seven-file snapshot input inventory is exact.
++- index records embedding_fingerprint.json before index creation. Unknown model or
++  tokenizer commit is recorded as unverified and blocks indexing, not silently
++  accepted. A failed stage remains staging and partial outputs cannot be overwritten.
++- Future explicit revision_pipeline.py validate --revision-root ABS --execute-build
++  is the ONLY added validation entrypoint. It verifies all stages before opening a
++  fresh candidate's existing ChromaDB. Do NOT execute it without build approval.
++- validate reapplies correction from snapshot bytes, compares all three outputs,
++  checks resolved multiplicity/signatures/canonical map and independently accounts
++  for edge deduplication, type votes, mentions, aliases and contexts from effective
++  triples. No graph/hierarchy/index builder is called by the validator.
++- It checks sourced attributes, all three graph copies, snapshot equality,
++  hierarchy membership/parents/coverage/revision, report evidence against effective
++  graph/attributes, exact collection inventory/IDs/documents/metadata, finite vectors,
++  dimension and normalization. Unregistered files outside cache/Chroma and .tmp
++  artifacts are refused. This is structural/source consistency, NOT a new semantic
++  audit of every retained raw triple or proof of model-answer quality.
++- acceptance.json binds input/code/output inventories, fingerprint and all ordinary
++  Chroma file hashes. Seal and ready runtime verification require it and recheck
++  those bindings. Seal never changes a live pointer. Native asynchronous writes
++  after validation can invalidate this evidence and must cause refusal; stable
++  persistence behavior still needs an approved real candidate experiment.
++
++## Cache/path audit
++
++Read-only inspection of the installed package sources confirmed:
++
++- huggingface_hub/constants.py uses HF_HOME, HF_HUB_CACHE, HF_ASSETS_CACHE,
++  HF_XET_CACHE and legacy HUGGINGFACE_* cache variables.
++- sentence_transformers/base/model.py uses cache_folder or
++  SENTENCE_TRANSFORMERS_HOME. The staged loader passes cache_folder explicitly,
++  local_files_only=True and trust_remote_code=False.
++- tiktoken/load.py uses TIKTOKEN_CACHE_DIR, then DATA_GYM_CACHE_DIR, otherwise
++  tempfile/data-gym-cache. A cache miss normally attempts a download; the revision
++  process denies network connections, so missing tokenizer assets fail closed.
++- Transformers model/tokenizer loading uses the explicit local model cache and
++  offline environment. Legacy TRANSFORMERS_CACHE is set defensively too; it is not
++  assumed that every installed Transformers version honors that variable.
++
++All declared writable cache locations are under the candidate:
++
++| Component | Candidate path |
++| --- | --- |
++| HF / ST / Transformers model cache | cache/hf/hub |
++| HF home, assets, Xet | cache/hf, cache/hf/assets, cache/hf/xet |
++| tiktoken | cache/tiktoken |
++| Torch / extensions | cache/torch, cache/torch_extensions |
++| Triton / Numba / CUDA | cache/triton, cache/numba, cache/cuda |
++| XDG cache / temporary files | cache/xdg, cache/tmp |
++
++Existing external locations were read, not changed or approved for writing:
++
++- C:/Users/DELL/.cache/huggingface/hub/models--BAAI--bge-m3
++- C:/Users/DELL/AppData/Local/Temp/data-gym-cache
++- Interpreter, site-packages, project code and OS/GPU libraries remain external
++  read dependencies. Source workspace is read only during snapshot capture.
++
++No cache was copied, deleted, downloaded or migrated. A later approved preparation
++must COPY verified local assets into the candidate cache, dereferencing links into
++the candidate (never leaving links to the live cache). Empty offline caches will
++not build successfully. No external writable exceptions are currently approved.
++
++The Python audit hook refuses outside-root writes, subprocesses and network
++connections. It is defense in depth, not an OS security sandbox: native DLL/Rust/
++GPU writes may bypass Python audit events. CUDA_CACHE_PATH and the other variables
++do not prove control of all GPU-driver/Windows caches. Unverified native writable
++paths must be assessed with an OS-restricted process before any unconditional
++all-writes-isolated claim. No driver/service was changed in this batch.
++
++## Fingerprint status
++
++The runtime manifest includes model/tokenizer identity and commit verification
++status, tokenizer options, max sequence length, ordered module/pooling configs,
++prompts/default prompt/truncation, package versions, dimension, normalize, actual
++explicit encode arguments, device/dtype and local JSON configuration hashes.
++It never loads a model to gather these fields. Missing required evidence blocks
++indexing/ready. The report tokenizer is named cl100k_base; full tokenizer asset
++attestation and any word-fallback use must still be checked in a real candidate.
++
++Installed versions read via distribution metadata, without importing models:
++sentence-transformers 6.2.0, transformers 5.21.0, huggingface-hub 2.3.0,
++tokenizers 0.23.3, torch 2.15.0, chromadb 1.5.9, tiktoken 0.14.0.
++
++Cached refs/main for BAAI/bge-m3 reads
++5617a9f61b028005a4858fdac845db406aefb181. This is a local cache reference,
++NOT verification that a loaded model/tokenizer or future vectors use that commit.
++No actual dimension/device/dtype/loaded tokenizer revision was measured this batch.
++
++Read-only SHA-256 of available cached configuration files:
++
++    config.json 26159e7ad065073448460117eb24b7a4572f6f4e78eadff65dc0a11c052449fa
++    tokenizer_config.json a62b2b6784f990259fddef5f16388693a8043be4f69179e6a5257eeb3f9abac4
++    config_sentence_transformers.json 1eef72430e7194a1e59680e635aed81ffa083f05668dbc5bb1c56c04c0999c38
++    sentence_bert_config.json eb9b44b13c0f52a3b3685c3b1cbdea1ba8b04bea123b98f61610048940776eb1
++    modules.json 84e40c8e006c9b1d6c122e02cba9b02458120b5fb0c87b746c41e0207cf642cf
++    1_Pooling/config.json e54c164a07274f2eb45bb724f54a79d1efcc90c41573887cd9a29aeee0597352
++
++## Verification and remaining approval gate
++
++Fixture suites exercise rejection and a complete acceptance path using a manually
++populated graph, fake collection client and ordinary fixture.dat (not a database).
++They do not initialize a real revision or call a real builder/model/database.
++The old correction, integration and dashboard P0 suites remain regression gates.
++Actual cache loading, native I/O isolation, tokenizer commit availability, persisted
++Chroma stability and real-data acceptance have NOT been executed or verified.
++WAITING_FOR_APPROVAL
+--- a/tests/test_revision_integration.py
++++ b/tests/test_revision_integration.py
+@@ -136,6 +136,7 @@
+ 
+     def state_fixture(self):
+         inputs = {"inputs/config.json": correction.canonical_bytes({"fuzzy_threshold": 94})}
++        inputs.update({name: b"{}" for name in revision.INPUT_FILES - set(inputs)})
+         for relative, data in inputs.items():
+             target = self.root / relative
+             target.parent.mkdir(parents=True, exist_ok=True)
+@@ -176,6 +177,13 @@
+         target.write_bytes(b"fixture partial")
+         with self.assertRaisesRegex(correction.CorrectionError, "partial stage"):
+             revision.stage_inputs(self.root, "graph")
++
++    def test_snapshot_inventory_cannot_silently_drop_a_required_input(self):
++        state = self.state_fixture()
++        state["inputs"].pop("inputs/triples.json")
++        (self.root / "revision.json").write_bytes(correction.canonical_bytes(state))
++        with self.assertRaisesRegex(correction.CorrectionError, "snapshot inventory"):
++            revision.verify_revision(self.root)
+ 
+     def test_incomplete_revision_cannot_be_loaded_or_sealed(self):
+         self.state_fixture()
+@@ -257,9 +265,11 @@
+             spec.loader.exec_module(module)
+             common = types.ModuleType("pipeline_common")
+             common.core, common.load_embedding_model = Mock(), Mock()
+-            with patch.object(module, function) as stage, patch.dict(sys.modules, {"pipeline_common": common}):
++            with patch.object(module, function) as stage, patch.dict(sys.modules, {"pipeline_common": common}), \
++                 patch("revision_safety.prepare_environment") as environment:
+                 module.main(["--revision-root", str(self.root), "--execute-build"])
+                 self.assertEqual(stage.call_args.args[0], self.root)
++                environment.assert_called_once_with(self.root)
+                 common.load_embedding_model.assert_not_called()
+ 
+     def test_runtime_loader_rejects_incomplete_revision_before_chroma(self):
+--- a/tests/test_dashboard_p0.py
++++ b/tests/test_dashboard_p0.py
+@@ -168,7 +168,6 @@
+         rag.answer = Mock(return_value=dict(answer="fixture", claims=[]))
+         rag.embed = None
+         with patch.object(dashboard, "engine", return_value=rag), \
+-             patch.object(dashboard, "stop_ollama_model"), \
+              patch.object(dashboard, "release_memory"), patch.object(dashboard, "ensure_ollama"):
+             result = dashboard.query({"question": "fixture", "sources": 6}, answer_requested=False)
+         rag.retrieve.assert_called_once_with("fixture", k_final=6)

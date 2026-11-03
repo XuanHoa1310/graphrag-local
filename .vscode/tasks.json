@@ -1,0 +1,26 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "GraphRAG: Setup",
+      "type": "shell",
+      "command": "powershell",
+      "args": ["-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\setup.ps1"],
+      "problemMatcher": []
+    },
+    {
+      "label": "GraphRAG: Build all",
+      "type": "process",
+      "command": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
+      "args": ["${workspaceFolder}\\run_pipeline.py"],
+      "problemMatcher": []
+    },
+    {
+      "label": "GraphRAG: Visualize",
+      "type": "process",
+      "command": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
+      "args": ["${workspaceFolder}\\visualize_graph.py"],
+      "problemMatcher": []
+    }
+  ]
+}

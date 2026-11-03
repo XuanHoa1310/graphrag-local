@@ -1,0 +1,75 @@
+[
+  {
+    "entity1": "Hồ Chí Minh",
+    "entity1_type": "Nhân vật",
+    "relation": "sinh ngày",
+    "entity2": "19/5/1890",
+    "entity2_type": "Thời gian",
+    "evidence": "Hồ Chí Minh (lúc nhỏ tên là Nguyễn Sinh Cung, sau đổi thành Nguyễn Tất Thành), sinh ngày 19/5/1890, được sinh ra trong một gia đình khoa bảng.",
+    "source_chunk_id": "GiaotrinhTTHCM_clean.pdf_chunk_86",
+    "pages": [
+      50
+    ]
+  },
+  {
+    "entity1": "Hồ Chí Minh",
+    "entity1_type": "Nhân vật",
+    "relation": "sinh ra trong",
+    "entity2": "một gia đình khoa bảng",
+    "entity2_type": "Địa danh",
+    "evidence": "Hồ Chí Minh (lúc nhỏ tên là Nguyễn Sinh Cung, sau đổi thành Nguyễn Tất Thành), sinh ngày 19/5/1890, được sinh ra trong một gia đình khoa bảng.",
+    "source_chunk_id": "GiaotrinhTTHCM_clean.pdf_chunk_86",
+    "pages": [
+      50
+    ]
+  },
+  {
+    "entity1": "Hồ Chí Minh",
+    "entity1_type": "Nhân vật",
+    "relation": "được sinh ra trong",
+    "entity2": "một gia đình khoa bảng",
+    "entity2_type": "Địa danh",
+    "evidence": "Hồ Chí Minh (lúc nhỏ tên là Nguyễn Sinh Cung, sau đổi thành Nguyễn Tất Thành), sinh ngày 19/5/1890, được sinh ra trong một gia đình khoa bảng.",
+    "source_chunk_id": "GiaotrinhTTHCM_clean.pdf_chunk_86",
+    "pages": [
+      50
+    ]
+  },
+  {
+    "entity1": "Hồ Chí Minh",
+    "entity1_type": "Nhân vật",
+    "relation": "được bổ nhiệm chức",
+    "entity2": "Tri huyện huyện Bình Khê, tỉnh Bình Định",
+    "entity2_type": "Sự kiện",
+    "evidence": "Hồ Chí Minh (lúc nhỏ tên là Nguyễn Sinh Cung, sau đổi thành Nguyễn Tất Thành), sinh ngày 19/5/1890, được sinh ra trong một gia đình khoa bảng. Cụ Nguyễn Sinh sắc thân sinh của Người đỗ phó bảng, từng được bổ nhiệm chức Tri huyện huyện Bình Khê, tỉnh Bình Định.",
+    "source_chunk_id": "GiaotrinhTTHCM_clean.pdf_chunk_86",
+    "pages": [
+      50
+    ]
+  },
+  {
+    "entity1": "Hồ Chí Minh",
+    "entity1_type": "Nhân vật",
+    "relation": "từng được bổ nhiệm chức",
+    "entity2": "Tri huyện huyện Bình Khê, tỉnh Bình Định",
+    "entity2_type": "Sự kiện",
+    "evidence": "Hồ Chí Minh (lúc nhỏ tên là Nguyễn Sinh Cung, sau đổi thành Nguyễn Tất Thành), sinh ngày 19/5/1890, được sinh ra trong một gia đình khoa bảng. Cụ Nguyễn Sinh sắc thân sinh của Người đỗ phó bảng, từng được bổ nhiệm chức Tri huyện huyện Bình Khê, tỉnh Bình Định.",
+    "source_chunk_id": "GiaotrinhTTHCM_clean.pdf_chunk_86",
+    "pages": [
+      50
+    ]
+  },
+  {
+    "entity1": "Đảng Cộng sản Việt Nam",
+    "entity1_type": "Tổ chức",
+    "relation": "đứng trên",
+    "entity2": "Hồ Chí Minh",
+    "entity2_type": "Khái niệm",
+    "evidence": "Một số nguyên tắc và quan điểm phương pháp luận trong nghiên cứu tư tưởng Hồ Chí Minh: a) Thống nhất tính đảng và tính khoa học Nghiên cứu tư tưởng Hồ Chí Minh phải đứng trên lập trường giai cấp công nhân và đứng trên quan điểm của chủ nghĩa Mác ­ Lênin, quán triệt Cương lĩnh, đường lối, quan điểm của Đảng Cộng sản Việt Nam để nhận thức và phân tích những quan điểm của Hồ Chí Minh.",
+    "source_chunk_id": "GiaotrinhTTHCM_clean.pdf_chunk_23",
+    "pages": [
+      20,
+      21
+    ]
+  }
+]

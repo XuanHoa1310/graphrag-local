@@ -1,0 +1,18 @@
+﻿{
+  "project_dir": "workspace",
+  "pdf_name": "GiaotrinhTTHCM_clean.pdf",
+  "model": "qwen2.5:3b-instruct",
+  "embedding_model": "BAAI/bge-m3",
+  "device": "auto",
+  "min_free_gb": 1.5,
+  "chunk_max_chars": 900,
+  "chunk_overlap_sentences": 1,
+  "extraction_max_retries": 3,
+  "recall_window": 2,
+  "recall_stride": 2,
+  "fuzzy_threshold": 94,
+  "min_subcommunity": 24,
+  "random_seed": 42,
+  "report_max_tokens": 900,
+  "embedding_batch_size": 4
+}

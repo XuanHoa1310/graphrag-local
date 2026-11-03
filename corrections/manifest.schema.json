@@ -1,0 +1,252 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:graphrag:correction-manifest:v1",
+  "title": "Isolated GraphRAG correction manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "revision",
+    "approval",
+    "inputs",
+    "rules",
+    "name_attributes"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "type": "integer"
+    },
+    "revision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "scope",
+        "source_report"
+      ],
+      "properties": {
+        "status": {
+          "const": "approved"
+        },
+        "scope": {
+          "const": "isolated_correction_layer_only"
+        },
+        "source_report": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "raw_triples_sha256",
+        "chunks_sha256"
+      ],
+      "properties": {
+        "raw_triples_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "chunks_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/rule"
+      }
+    },
+    "name_attributes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "node",
+          "value",
+          "name_kind",
+          "source_signature"
+        ],
+        "properties": {
+          "node": {
+            "type": "string",
+            "minLength": 1
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name_kind": {
+            "enum": [
+              "childhood_name",
+              "subsequent_name"
+            ]
+          },
+          "source_signature": {
+            "type": "string",
+            "pattern": "^triple-v1:[0-9a-f]{64}$"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entity1",
+        "entity1_type",
+        "relation",
+        "entity2",
+        "entity2_type",
+        "source_chunk_id",
+        "evidence",
+        "pages"
+      ],
+      "properties": {
+        "entity1": {
+          "type": "string",
+          "minLength": 1
+        },
+        "entity1_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "relation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "entity2": {
+          "type": "string",
+          "minLength": 1
+        },
+        "entity2_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_chunk_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pages": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "signature",
+        "expected_count",
+        "original",
+        "evidence_sha256",
+        "source_chunk_sha256",
+        "action",
+        "reason"
+      ],
+      "properties": {
+        "signature": {
+          "type": "string",
+          "pattern": "^triple-v1:[0-9a-f]{64}$"
+        },
+        "expected_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "original": {
+          "$ref": "#/$defs/record"
+        },
+        "evidence_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source_chunk_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "action": {
+          "enum": [
+            "keep",
+            "quarantine",
+            "represent_as_attribute"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attribute": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "node",
+            "property",
+            "value",
+            "value_kind"
+          ],
+          "properties": {
+            "node": {
+              "type": "string",
+              "minLength": 1
+            },
+            "property": {
+              "const": "background"
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1
+            },
+            "value_kind": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "represent_as_attribute"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "attribute"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "attribute"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

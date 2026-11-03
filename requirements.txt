@@ -1,0 +1,12 @@
+﻿pypdf
+rapidfuzz
+networkx
+python-igraph
+leidenalg
+chromadb
+sentence-transformers
+pyvis
+ollama
+psutil
+tiktoken
+torch

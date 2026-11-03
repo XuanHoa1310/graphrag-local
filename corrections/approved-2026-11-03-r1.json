@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "revision": "correction-2026-11-03-r1",
+  "approval": {
+    "status": "approved",
+    "scope": "isolated_correction_layer_only",
+    "source_report": "Thiet_ke_correction_manifest_GraphRAG.docx"
+  },
+  "inputs": {
+    "raw_triples_sha256": "83b9505ca3abd8d1d92dcd5c58b5d04608ea1c83e7db6be7edfcb5bb1c4f2674",
+    "chunks_sha256": "3e30f45583beb7a181db68888b4199411b6f74a816e4eec40a733f40c4fa0cd0"
+  },
+  "rules": [
+    {
+      "signature": "triple-v1:c995bcca94e76ce8121d6103a2ae80c90877fcab1db7e48e5c0e554e9c545e69",
+      "expected_count": 1,
+      "original": {
+        "entity1": "Hồ Chí Minh",
+        "entity1_type": "Nhân vật",
+        "relation": "sinh ngày",
+        "entity2": "19/5/1890",
+        "entity2_type": "Thời gian",
+        "evidence": "Hồ Chí Minh (lúc nhỏ tên là Nguyễn Sinh Cung, sau đổi thành Nguyễn Tất Thành), sinh ngày 19/5/1890, được sinh ra trong một gia đình khoa bảng.",
+        "source_chunk_id": "GiaotrinhTTHCM_clean.pdf_chunk_86",
+        "pages": [
+          50
+        ]
+      },
+      "evidence_sha256": "b022b714cc6865802e4aac2a3d13ec02a94d0ece37671f97e968d7d41007b572",
+      "source_chunk_sha256": "cb431b9be8424f50beaaf6fc613ed6174669140aa535bd1047d9cd6d2da290d3",
+      "action": "keep",
+      "reason": "Giữ thông tin ngày sinh được câu nguồn hỗ trợ."
+    },
+    {
+      "signature": "triple-v1:8a3745a73aa2036faa46ed0528ed0228416f3c326ac799dad8251a8cb70d6c10",
+      "expected_count": 1,
+      "original": {
+        "entity1": "Hồ Chí Minh",
+        "entity1_type": "Nhân vật",
+        "relation": "sinh ra trong",
+        "entity2": "một gia đình khoa bảng",
+        "entity2_type": "Địa danh",
+        "evidence": "Hồ Chí Minh (lúc nhỏ tên là Nguyễn Sinh Cung, sau đổi thành Nguyễn Tất Thành), sinh ngày 19/5/1890, được sinh ra trong một gia đình khoa bảng.",
+        "source_chunk_id": "GiaotrinhTTHCM_clean.pdf_chunk_86",
+        "pages": [
+          50
+        ]
+      },
+      "evidence_sha256": "b022b714cc6865802e4aac2a3d13ec02a94d0ece37671f97e968d7d41007b572",
+      "source_chunk_sha256": "cb431b9be8424f50beaaf6fc613ed6174669140aa535bd1047d9cd6d2da290d3",
+      "action": "represent_as_attribute",
+      "reason": "Nội dung xuất thân đúng nhưng không phải địa danh; lưu thuộc tính có nguồn.",
+      "attribute": {
+        "node": "Hồ Chí Minh",
+        "property": "background",
+        "value": "một gia đình khoa bảng",
+        "value_kind": "family_background"
+      }
+    },
+    {
+      "signature": "triple-v1:7a6e50d46e7c9118cf023d8de41a5455f96c963af53285c04e37bc721cd541a2",
+      "expected_count": 1,
+      "original": {
+        "entity1": "Hồ Chí Minh",
+        "entity1_type": "Nhân vật",
+        "relation": "được sinh ra trong",
+        "entity2": "một gia đình khoa bảng",
+        "entity2_type": "Địa danh",
+        "evidence": "Hồ Chí Minh (lúc nhỏ tên là Nguyễn Sinh Cung, sau đổi thành Nguyễn Tất Thành), sinh ngày 19/5/1890, được sinh ra trong một gia đình khoa bảng.",
+        "source_chunk_id": "GiaotrinhTTHCM_clean.pdf_chunk_86",
+        "pages": [
+          50
+        ]
+      },
+      "evidence_sha256": "b022b714cc6865802e4aac2a3d13ec02a94d0ece37671f97e968d7d41007b572",
+      "source_chunk_sha256": "cb431b9be8424f50beaaf6fc613ed6174669140aa535bd1047d9cd6d2da290d3",
+      "action": "represent_as_attribute",
+      "reason": "Cùng nội dung xuất thân; giữ cả hai chữ ký nguồn trong một giá trị thuộc tính.",
+      "attribute": {
+        "node": "Hồ Chí Minh",
+        "property": "background",
+        "value": "một gia đình khoa bảng",
+        "value_kind": "family_background"
+      }
+    },
+    {
+      "signature": "triple-v1:f379425f95d581088c1899a1ecd98cab0d7de48568bce5be143f1bd250f812b9",
+      "expected_count": 1,
+      "original": {
+        "entity1": "Hồ Chí Minh",
+        "entity1_type": "Nhân vật",
+        "relation": "được bổ nhiệm chức",
+        "entity2": "Tri huyện huyện Bình Khê, tỉnh Bình Định",
+        "entity2_type": "Sự kiện",
+        "evidence": "Hồ Chí Minh (lúc nhỏ tên là Nguyễn Sinh Cung, sau đổi thành Nguyễn Tất Thành), sinh ngày 19/5/1890, được sinh ra trong một gia đình khoa bảng. Cụ Nguyễn Sinh sắc thân sinh của Người đỗ phó bảng, từng được bổ nhiệm chức Tri huyện huyện Bình Khê, tỉnh Bình Định.",
+        "source_chunk_id": "GiaotrinhTTHCM_clean.pdf_chunk_86",
+        "pages": [
+          50
+        ]
+      },
+      "evidence_sha256": "b356cb210a7dc6ee0bb722e5832acb8b8c7e2d4c11aee70c872c6a109b8ec8a4",
+      "source_chunk_sha256": "cb431b9be8424f50beaaf6fc613ed6174669140aa535bd1047d9cd6d2da290d3",
+      "action": "quarantine",
+      "reason": "Sai chủ thể: câu nguồn gán chức vụ cho người cha, không phải Hồ Chí Minh."
+    },
+    {
+      "signature": "triple-v1:d7b9b48f412930baf9df2d2e279d1e98ed67b4d3d70da3851cc7196e06b03dc9",
+      "expected_count": 1,
+      "original": {
+        "entity1": "Hồ Chí Minh",
+        "entity1_type": "Nhân vật",
+        "relation": "từng được bổ nhiệm chức",
+        "entity2": "Tri huyện huyện Bình Khê, tỉnh Bình Định",
+        "entity2_type": "Sự kiện",
+        "evidence": "Hồ Chí Minh (lúc nhỏ tên là Nguyễn Sinh Cung, sau đổi thành Nguyễn Tất Thành), sinh ngày 19/5/1890, được sinh ra trong một gia đình khoa bảng. Cụ Nguyễn Sinh sắc thân sinh của Người đỗ phó bảng, từng được bổ nhiệm chức Tri huyện huyện Bình Khê, tỉnh Bình Định.",
+        "source_chunk_id": "GiaotrinhTTHCM_clean.pdf_chunk_86",
+        "pages": [
+          50
+        ]
+      },
+      "evidence_sha256": "b356cb210a7dc6ee0bb722e5832acb8b8c7e2d4c11aee70c872c6a109b8ec8a4",
+      "source_chunk_sha256": "cb431b9be8424f50beaaf6fc613ed6174669140aa535bd1047d9cd6d2da290d3",
+      "action": "quarantine",
+      "reason": "Sai chủ thể như bản ghi chức vụ còn lại; không tạo triple thay thế."
+    },
+    {
+      "signature": "triple-v1:dc146c315ae9ac3c026d36c9d5e0c1f127933af64cdbacf338b1cb6cc5e4e012",
+      "expected_count": 1,
+      "original": {
+        "entity1": "Đảng Cộng sản Việt Nam",
+        "entity1_type": "Tổ chức",
+        "relation": "đứng trên",
+        "entity2": "Hồ Chí Minh",
+        "entity2_type": "Khái niệm",
+        "evidence": "Một số nguyên tắc và quan điểm phương pháp luận trong nghiên cứu tư tưởng Hồ Chí Minh: a) Thống nhất tính đảng và tính khoa học Nghiên cứu tư tưởng Hồ Chí Minh phải đứng trên lập trường giai cấp công nhân và đứng trên quan điểm của chủ nghĩa Mác ­ Lênin, quán triệt Cương lĩnh, đường lối, quan điểm của Đảng Cộng sản Việt Nam để nhận thức và phân tích những quan điểm của Hồ Chí Minh.",
+        "source_chunk_id": "GiaotrinhTTHCM_clean.pdf_chunk_23",
+        "pages": [
+          20,
+          21
+        ]
+      },
+      "evidence_sha256": "0b91b3d8debf2ec55535a9b1e6d78b36e58958b015568e1f89827868b8f119d1",
+      "source_chunk_sha256": "f165fd996f04e021fb2ebb6394a34cc4f46bbe75705b8dae3ae698d6b41d70a9",
+      "action": "quarantine",
+      "reason": "Câu nguồn nói về lập trường nghiên cứu; không xác lập quan hệ Đảng đứng trên Hồ Chí Minh."
+    }
+  ],
+  "name_attributes": [
+    {
+      "node": "Hồ Chí Minh",
+      "value": "Nguyễn Sinh Cung",
+      "name_kind": "childhood_name",
+      "source_signature": "triple-v1:c995bcca94e76ce8121d6103a2ae80c90877fcab1db7e48e5c0e554e9c545e69"
+    },
+    {
+      "node": "Hồ Chí Minh",
+      "value": "Nguyễn Tất Thành",
+      "name_kind": "subsequent_name",
+      "source_signature": "triple-v1:c995bcca94e76ce8121d6103a2ae80c90877fcab1db7e48e5c0e554e9c545e69"
+    }
+  ]
+}

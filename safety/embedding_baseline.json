@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "status": "NOT_VERIFIED",
+  "approval_id": null,
+  "evidence": [],
+  "expected": {
+    "model_id": "BAAI/bge-m3",
+    "model_revision": null,
+    "tokenizer_id": null,
+    "tokenizer_revision": null,
+    "tokenizer_config": null,
+    "pooling": null,
+    "dimension": null,
+    "normalize": true,
+    "encode": {"batch_size": 4, "normalize_embeddings": true, "show_progress_bar": false},
+    "max_seq_length": null,
+    "prompts": null,
+    "default_prompt_name": null,
+    "truncate_dim": null,
+    "device": null,
+    "dtype": null,
+    "packages": null
+  },
+  "blocked_reason": "No approved attestation of loaded model/tokenizer, pooling, dimension or encode environment. Cached refs/main is not proof. No model was loaded."
+}
