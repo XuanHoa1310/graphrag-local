@@ -1,0 +1,41 @@
+{
+  "schema_version": "qa-auto-eval-v1",
+  "gold_file": "evaluation\\qa_gold_v1.json",
+  "raw_runs": "evaluation\\qa_runs_v1.jsonl",
+  "questions": 30,
+  "completed": 30,
+  "timeouts": 0,
+  "routing_accuracy_strict": 0.3157894736842105,
+  "routing_evaluated_questions": 19,
+  "routing_ambiguous_categories": [
+    "event",
+    "fact",
+    "multi-hop"
+  ],
+  "out_of_scope": {
+    "total": 1,
+    "correct_refusal": 0
+  },
+  "retrieval": {
+    "recall_at_1": 0.3103448275862069,
+    "recall_at_3": 0.41379310344827586,
+    "recall_at_5": 0.41379310344827586
+  },
+  "verified_quote_rate": 0.5172413793103449,
+  "status_counts": {
+    "NO_INFO": 2,
+    "OK": 12,
+    "OUT_OF_SCOPE": 1,
+    "PARTIAL": 15
+  },
+  "human_review": {
+    "required_fields": [
+      "correctness_0_3",
+      "completeness_0_3",
+      "faithfulness_0_3",
+      "citation_correct_0_1",
+      "review_notes"
+    ],
+    "template_file": "qa_human_review_v1.jsonl"
+  }
+}

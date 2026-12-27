@@ -1,0 +1,13 @@
+{
+  "schema_version": "ie-layered-eval-v3",
+  "gold": "evaluation\\ie_gold_v1.json",
+  "mapping": "evaluation\\relation_mapping_v1.json",
+  "gold_chunks": 12,
+  "gold_entities": 76,
+  "gold_relations": 33,
+  "primary_report": "final_raw_checkpoints",
+  "diagnostic_report": "normalized_graph_diagnostic",
+  "error_review_template": "evaluation/ie_error_review_v1.jsonl",
+  "matching_policy": "exact then token-overlap/substring alignment; relations are scored only after head/tail alignment",
+  "important_separation": "Primary IE scores use raw checkpoint triples before canonicalization, taxonomy mapping, and graph edge merging. Neo4j import is diagnostic only."
+}

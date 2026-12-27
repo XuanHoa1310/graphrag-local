@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "ai-color-palette",
+        "value": "*",
+        "files": [
+          "dashboard/graphrag_dashboard.html"
+        ],
+        "createdAt": "2026-12-27T08:16:55.350Z",
+        "reason": "User explicitly requested Dark AI Dashboard with purple gradients and cyan accents per spec"
+      }
+    ]
+  }
+}

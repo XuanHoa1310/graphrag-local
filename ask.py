@@ -1,89 +1,140 @@
-"""Step 09: query the local GraphRAG engine and render its BFS subgraph."""
+"""
+GraphRAG Query CLI - He thong moi voi Neo4j
+
+Usage:
+    python ask.py "Tư tưởng Hồ Chí Minh là gì?"
+    python ask.py -i  # Che do tuong tac
+    python ask.py -v "Câu hỏi"  # Verbose mode
+"""
+
 import argparse
+import sys
 import json
 
-from pipeline_common import CONFIG, GRAPH_DIR, PROJECT_DIR, core, ensure_ollama, load_embedding_model
-from visualize_graph import make_network
+if sys.platform == "win32":
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+
+from query_service import QueryService, ask as query_ask
 
 
-def show_query_graph(engine, retrieval, max_edges=20, output_dir=None):
-    selected = retrieval.get("facts", [])[:max_edges]
-    nodes = set(retrieval.get("seeds", []))
-    edges, seen = [], set()
-    for fact in selected:
-        nodes.update(fact.get("path", []))
-        nodes.update([fact["subject"], fact["object"]])
-        for edge in fact.get("path_edges", []):
-            subject, obj, key = edge["subject"], edge["object"], edge["edge_key"]
-            data = engine.G.get_edge_data(subject, obj, key)
-            signature = (subject, obj, key)
-            if data is not None and signature not in seen:
-                seen.add(signature)
-                edges.append((subject, obj, data))
-    if nodes:
-        directory = GRAPH_DIR if output_dir is None else output_dir
-        directory.mkdir(parents=True, exist_ok=True)
-        output = directory / "last_query_bfs.html"
-        make_network(engine.G, nodes, edges, output, "520px")
-        print(f"Đồ thị BFS: {output}")
-    else:
-        print("Không có node BFS để hiển thị.")
-    print("BFS seeds:", retrieval.get("seeds", []))
-    for fact in selected:
-        print(f"hop={fact['hop']} | {' -> '.join(fact['path'])} | "
-              f"{fact['relation']} | {core.page_label(fact['pages'])}")
+def print_response(response, verbose=False):
+    """In ket qua tra loi"""
+    print()
+    print("=" * 60)
+    print(f"[{response.status}] Confidence: {response.confidence:.2f} | "
+          f"Time: {response.processing_time_ms}ms")
+    print("=" * 60)
 
+    if verbose:
+        print(f"\nQuery Type: {response.query_type} ({response.query_type_name})")
+        print(f"Seeds: {[s['name'] for s in response.seeds]}")
+        print(f"Entities: {response.entities_found} | Chunks: {response.chunks_used}")
+        print(f"Sources: {response.sources[:3]}")
 
-def ask(question: str, revision_root=None):
-    project_dir, config = PROJECT_DIR, CONFIG
-    if revision_root is not None:
-        from revision_pipeline import selected_runtime_root, runtime_config
-        project_dir = selected_runtime_root(revision_root)
-        config = runtime_config(project_dir)
-        from model_policy import runtime_model_config
-        config = runtime_model_config(project_dir, config)
-    embed_model = load_embedding_model(config)
-    engine = core.load_pipeline_engine(str(project_dir), embed_model)
-    ensure_ollama()
-    retrieval = engine.retrieve_with_global_points(question, model=config["model"])
-    print("ROUTE:", retrieval["route"], "| community levels:", retrieval["community_levels"],
-          "| dense relevance:", round(retrieval["dense_relevance"], 3),
-          "| report relevance:", round(retrieval["report_relevance"], 3),
-          "| threshold:", retrieval["relevance_threshold"], "| abstain:", retrieval["abstain"])
-    if retrieval["abstain"]:
-        print("LÝ DO RETRIEVAL:", retrieval.get("abstain_reason", "không đủ bằng chứng"))
-    for point in retrieval.get("global_points", []):
-        print("POINT:", point)
-    result = engine.answer(question, ret=retrieval, model=config["model"],
-                           judge_model=config["model"])
     print("\nTRẢ LỜI:")
-    print(result.get("answer"))
-    print("\nNGUỒN ĐÃ KIỂM CHỨNG:")
-    if result.get("claims"):
-        for claim in result["claims"]:
-            print(json.dumps({"page": core.page_label(claim.get("pages", [])),
-                              "chunk_id": claim.get("chunk_id"), "quote": claim.get("quote"),
-                              "match": claim.get("match"), "verdict": claim.get("verdict")},
-                             ensure_ascii=False))
-    else:
-        print("Không có claim nào vượt qua kiểm chứng.")
-    if result.get("dropped"):
-        print("\nCLAIMS BỊ LOẠI:")
-        for dropped in result["dropped"]:
-            print(json.dumps({"text": dropped.get("text"), "passage": dropped.get("passage"),
-                              "match": dropped.get("match"), "reason": dropped.get("reason")},
-                             ensure_ascii=False))
-    print("\nĐỒ THỊ CON ĐƯỜNG BFS:")
-    show_query_graph(engine, retrieval, output_dir=None if revision_root is None else project_dir / "query_outputs")
-    return result, retrieval
+    print("-" * 60)
+    print(response.answer)
+    print("-" * 60)
+
+    if response.quotes:
+        print(f"\nTRÍCH DẪN ({response.verified_quotes}/{response.total_quotes} verified):")
+        for q in response.quotes[:3]:
+            display = f'"{q[:80]}..."' if len(q) > 80 else f'"{q}"'
+            print(f"  - {display}")
+
+    if verbose and response.sources:
+        print(f"\nNGUỒN: {', '.join(response.sources)}")
+
+    print()
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("question", nargs="+", help="Câu hỏi tiếng Việt")
-    parser.add_argument("--revision-root")
+def interactive_mode(verbose=False):
+    """Che do tuong tac"""
+    print("=" * 60)
+    print("GraphRAG Query Service - Tư tưởng Hồ Chí Minh")
+    print("=" * 60)
+    print("Nhập câu hỏi hoặc 'quit' để thoát.")
+    print()
+
+    service = QueryService(verbose=verbose)
+
+    try:
+        while True:
+            try:
+                question = input("Câu hỏi: ").strip()
+            except EOFError:
+                break
+
+            if question.lower() in ['quit', 'exit', 'q', 'thoát']:
+                print("Tạm biệt!")
+                break
+
+            if not question:
+                continue
+
+            print("\nĐang xử lý...")
+            response = service.query(question)
+            print_response(response, verbose=verbose)
+
+    except KeyboardInterrupt:
+        print("\n\nĐã dừng.")
+    finally:
+        service.close()
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="GraphRAG Query CLI - Hỏi đáp về Tư tưởng Hồ Chí Minh"
+    )
+    parser.add_argument(
+        "question",
+        nargs="*",
+        help="Câu hỏi (bỏ trống để vào chế độ tương tác)"
+    )
+    parser.add_argument(
+        "-i", "--interactive",
+        action="store_true",
+        help="Chế độ tương tác"
+    )
+    parser.add_argument(
+        "-v", "--verbose",
+        action="store_true",
+        help="Hiển thị chi tiết"
+    )
+    parser.add_argument(
+        "--json",
+        action="store_true",
+        help="Output JSON format"
+    )
+
     args = parser.parse_args()
-    ask(" ".join(args.question), revision_root=args.revision_root)
+
+    # Interactive mode
+    if args.interactive or not args.question:
+        interactive_mode(verbose=args.verbose)
+        return
+
+    # Single question mode
+    question = " ".join(args.question)
+    response = query_ask(question, verbose=args.verbose)
+
+    if args.json:
+        # JSON output
+        output = {
+            "question": response.question,
+            "answer": response.answer,
+            "status": response.status,
+            "confidence": response.confidence,
+            "query_type": response.query_type,
+            "seeds": response.seeds,
+            "sources": response.sources,
+            "quotes": response.quotes,
+            "verified_quotes": response.verified_quotes,
+            "processing_time_ms": response.processing_time_ms
+        }
+        print(json.dumps(output, ensure_ascii=False, indent=2))
+    else:
+        print_response(response, verbose=args.verbose)
 
 
 if __name__ == "__main__":

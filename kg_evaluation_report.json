@@ -1,0 +1,205 @@
+{
+  "nodes": 489,
+  "edges": 531,
+  "entity_types": {
+    "Khái niệm": 261,
+    "Nhân vật": 31,
+    "Quan điểm": 8,
+    "Sự kiện": 133,
+    "Thời gian": 18,
+    "Tác phẩm": 17,
+    "Tổ chức": 9,
+    "Địa danh": 12
+  },
+  "isolated_nodes": 0,
+  "hubs_degree_gt_30": 2,
+  "duplicate_threshold_percent_exclusive": 85.0,
+  "duplicate_pairs": [
+    {
+      "node_1": "Đại hội đại biểu toàn quốc lần thứ VI",
+      "node_2": "Đại hội đại biểu toàn quốc lần thứ VII",
+      "similarity_percent": 98.67
+    },
+    {
+      "node_1": "Đại hội đại biểu toàn quốc lần thứ IV",
+      "node_2": "Đại hội đại biểu toàn quốc lần thứ V",
+      "similarity_percent": 98.63
+    },
+    {
+      "node_1": "Đại hội đại biểu toàn quốc lần thứ V",
+      "node_2": "Đại hội đại biểu toàn quốc lần thứ VI",
+      "similarity_percent": 98.63
+    },
+    {
+      "node_1": "Đại hội đại biểu toàn quốc lần thứ X",
+      "node_2": "Đại hội đại biểu toàn quốc lần thứ IX",
+      "similarity_percent": 98.63
+    },
+    {
+      "node_1": "Đại hội XIII của Đảng",
+      "node_2": "Đại hội XII của Đảng",
+      "similarity_percent": 97.56
+    },
+    {
+      "node_1": "Đại hội đại biểu toàn quốc lần thứ VII",
+      "node_2": "Đại hội đại biểu toàn quốc lần thứ XII",
+      "similarity_percent": 97.37
+    },
+    {
+      "node_1": "Đại hội đại biểu toàn quốc lần thứ IV",
+      "node_2": "Đại hội đại biểu toàn quốc lần thứ IX",
+      "similarity_percent": 97.3
+    },
+    {
+      "node_1": "Đại hội đại biểu toàn quốc lần thứ IV",
+      "node_2": "Đại hội đại biểu toàn quốc lần thứ VI",
+      "similarity_percent": 97.3
+    },
+    {
+      "node_1": "Đại hội đại biểu toàn quốc lần thứ V",
+      "node_2": "Đại hội đại biểu toàn quốc lần thứ VII",
+      "similarity_percent": 97.3
+    },
+    {
+      "node_1": "Đại hội đại biểu toàn quốc lần thứ VI",
+      "node_2": "Đại hội đại biểu toàn quốc lần thứ IX",
+      "similarity_percent": 97.3
+    },
+    {
+      "node_1": "Đại hội đại biểu toàn quốc lần thứ X",
+      "node_2": "Đại hội đại biểu toàn quốc lần thứ XII",
+      "similarity_percent": 97.3
+    },
+    {
+      "node_1": "Đại hội đại biểu toàn quốc lần thứ V",
+      "node_2": "Đại hội đại biểu toàn quốc lần thứ X",
+      "similarity_percent": 97.22
+    },
+    {
+      "node_1": "Đại hội đại biểu toàn quốc lần thứ IV",
+      "node_2": "Đại hội đại biểu toàn quốc lần thứ VII",
+      "similarity_percent": 96.0
+    },
+    {
+      "node_1": "Đại hội đại biểu toàn quốc lần thứ IV",
+      "node_2": "Đại hội đại biểu toàn quốc lần thứ XII",
+      "similarity_percent": 96.0
+    },
+    {
+      "node_1": "Đại hội đại biểu toàn quốc lần thứ IX",
+      "node_2": "Đại hội đại biểu toàn quốc lần thứ XII",
+      "similarity_percent": 96.0
+    },
+    {
+      "node_1": "Đại hội đại biểu toàn quốc lần thứ VI",
+      "node_2": "Đại hội đại biểu toàn quốc lần thứ XII",
+      "similarity_percent": 96.0
+    },
+    {
+      "node_1": "Đại hội đại biểu toàn quốc lần thứ VII",
+      "node_2": "Đại hội đại biểu toàn quốc lần thứ IX",
+      "similarity_percent": 96.0
+    },
+    {
+      "node_1": "Đại hội đại biểu toàn quốc lần thứ IV",
+      "node_2": "Đại hội đại biểu toàn quốc lần thứ X",
+      "similarity_percent": 95.89
+    },
+    {
+      "node_1": "Đại hội đại biểu toàn quốc lần thứ V",
+      "node_2": "Đại hội đại biểu toàn quốc lần thứ IX",
+      "similarity_percent": 95.89
+    },
+    {
+      "node_1": "Đại hội đại biểu toàn quốc lần thứ VI",
+      "node_2": "Đại hội đại biểu toàn quốc lần thứ X",
+      "similarity_percent": 95.89
+    },
+    {
+      "node_1": "Đại hội đại biểu toàn quốc lần thứ V",
+      "node_2": "Đại hội đại biểu toàn quốc lần thứ XII",
+      "similarity_percent": 94.59
+    },
+    {
+      "node_1": "Đại hội đại biểu toàn quốc lần thứ VII",
+      "node_2": "Đại hội đại biểu toàn quốc lần thứ X",
+      "similarity_percent": 94.59
+    },
+    {
+      "node_1": "Hội Việt Nam Cách mạng Thanh niên",
+      "node_2": "Hội Việt Nam Cách mệnh Thanh niên",
+      "similarity_percent": 93.94
+    },
+    {
+      "node_1": "Khối đại đoàn kết dân tộc",
+      "node_2": "khối đại đoàn kết toàn dân tộc",
+      "similarity_percent": 90.91
+    },
+    {
+      "node_1": "Đại đoàn kết toàn dân tộc",
+      "node_2": "khối đại đoàn kết toàn dân tộc",
+      "similarity_percent": 90.91
+    },
+    {
+      "node_1": "ngày 27/11/1946",
+      "node_2": "ngày 26/1/1946",
+      "similarity_percent": 89.66
+    },
+    {
+      "node_1": "Khối đại đoàn kết dân tộc",
+      "node_2": "đại đoàn kết dân tộc",
+      "similarity_percent": 88.89
+    },
+    {
+      "node_1": "Đại đoàn kết toàn dân tộc",
+      "node_2": "đại đoàn kết dân tộc",
+      "similarity_percent": 88.89
+    },
+    {
+      "node_1": "đường lối",
+      "node_2": "đường lôi",
+      "similarity_percent": 88.89
+    },
+    {
+      "node_1": "văn hóa dân tộc",
+      "node_2": "nền văn hóa dân tộc",
+      "similarity_percent": 88.24
+    },
+    {
+      "node_1": "Chủ nghĩa xã hội",
+      "node_2": "chủ nghĩa cơ hội",
+      "similarity_percent": 87.5
+    },
+    {
+      "node_1": "khối đoàn kết chặt chẽ",
+      "node_2": "Đoàn kết chặt chẽ",
+      "similarity_percent": 87.18
+    },
+    {
+      "node_1": "phương thức tiến lên chủ nghĩa xã hội",
+      "node_2": "thời gian, phương thức tiến lên chủ nghĩa xã hội",
+      "similarity_percent": 87.06
+    },
+    {
+      "node_1": "cách mạng giải phóng dân tộc Việt Nam",
+      "node_2": "cách mạng giải phóng dân tộc",
+      "similarity_percent": 86.15
+    },
+    {
+      "node_1": "phong trào giải phóng dân tộc",
+      "node_2": "phong trào đấu tranh giải phóng dân tộc",
+      "similarity_percent": 85.29
+    }
+  ],
+  "provenance": {
+    "required_fields": [
+      "source_chunk",
+      "evidence",
+      "pages"
+    ],
+    "complete_edges": 531,
+    "complete_percent": 100.0,
+    "missing_by_field": {}
+  },
+  "graph_file": "C:\\Users\\DELL\\OneDrive\\Máy tính\\New folder\\graphrag-local\\workspace\\graph_bfs\\knowledge_graph.gpickle"
+}

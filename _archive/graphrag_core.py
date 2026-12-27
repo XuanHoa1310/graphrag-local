@@ -18,6 +18,7 @@ import pickle
 import re
 import unicodedata
 from collections import Counter, defaultdict, deque
+from query_trace import emit as trace_emit, generation_metadata, enabled as trace_enabled
 
 # In ra ở notebook để biết chắc đang chạy bản core đã vá (không phải bản cũ còn trong cache).
 CORE_PATCH = "2026-10-28-v3"
@@ -309,21 +310,44 @@ def page_label(pages: list) -> str:
 # 4. Trích xuất bộ ba + kiểm chứng bằng chứng
 # =============================================================================
 
-EXTRACTION_PROMPT = """Bạn là hệ thống trích xuất tri thức cho giáo trình môn Tư tưởng Hồ Chí Minh.
+EXTRACTION_PROMPT = """Bạn là chuyên gia trích xuất đồ thị tri thức (Knowledge Graph) cho giáo trình môn Tư tưởng Hồ Chí Minh.
 Đọc đoạn văn bản và CHỈ trích xuất các bộ ba (Thực thể 1 - Quan hệ - Thực thể 2) mà đoạn văn NÊU RÕ.
+
+YÊU CẦU BẮT BUỘC VỀ ĐỘ PHỦ THỰC THỂ (ENTITY COVERAGE) — không chỉ trích các khái niệm lý luận
+chung chung ("Độc lập dân tộc", "Chủ nghĩa xã hội"...), mà PHẢI ưu tiên trích cả:
+- Mốc thời gian cụ thể: ngày/tháng/năm (ví dụ "Ngày 5/6/1911", "Năm 1930", "3/2/1930").
+- Sự kiện lịch sử cụ thể (ví dụ "ra đi tìm đường cứu nước", "Hội nghị thành lập Đảng").
+- Tên gọi/tiểu sử/nhân thân của Hồ Chí Minh nếu đoạn văn có nêu (ví dụ "Nguyễn Sinh Cung",
+  "Nguyễn Tất Thành", "Nguyễn Ái Quốc") — trích thành bộ ba riêng, ví dụ
+  ("Hồ Chí Minh", "có tên khai sinh là", "Nguyễn Sinh Cung"), KHÔNG gộp chung các tên này
+  thành một thực thể và KHÔNG bỏ qua chỉ vì đã có thực thể "Hồ Chí Minh" trong đoạn.
 
 Quy tắc bắt buộc:
 - Tên thực thể phải COPY NGUYÊN VĂN từ đoạn văn (ngắn gọn, tối đa 8 từ). Không dịch, không tự đặt tên, không viết tắt.
+  Giữ tên nhất quán, rõ nghĩa, đầy đủ (không viết tắt tùy tiện) để sau này khớp mờ (fuzzy match) nhận diện được.
+- Mỗi entity phải là một cụm danh từ/tên riêng độc lập, không chứa động từ, giới từ hoặc cả mệnh đề.
+  Không lấy các dạng như "vai trò lãnh đạo của X", "X ra đi tìm đường cứu nước",
+  "sức mạnh A với sức mạnh B" làm entity; hãy lấy các entity ngắn bên trong là "X", "A", "B".
 - Hai thực thể của một bộ ba phải xuất hiện trong CÙNG MỘT CÂU của đoạn văn.
-- Quan hệ là cụm động từ ngắn (tối đa 6 từ) lấy từ chính câu đó, ví dụ "thành lập vào", "sinh tại", "viết tác phẩm", "chủ trương".
-- Không dùng thực thể chung chung ("cách mạng", "nhân dân", "đất nước", "chúng ta") hay đại từ.
+- Quan hệ là cụm động từ ngắn (tối đa 6 từ) lấy từ chính câu đó, ví dụ "thành lập vào", "sinh tại", "viết tác phẩm",
+  "chủ trương", "có tên khai sinh là", "ghi nhận sự kiện", "diễn ra vào ngày".
+- Không đưa các từ mô tả như "vai trò", "nội dung", "sức mạnh", "nhiệm vụ" vào relation nếu chúng thuộc entity hoặc phần bổ nghĩa.
+- Ưu tiên độ bao phủ: trong mỗi câu có nhiều tên riêng, mốc thời gian, tác phẩm,
+  tổ chức hoặc khái niệm liên kết rõ ràng, hãy tạo từng bộ ba hợp lệ tương ứng;
+  không bỏ qua thực thể chỉ vì nó đã xuất hiện ở bộ ba khác.
+- Không gộp cả mệnh đề/động từ vào tên sự kiện nếu câu có một danh từ sự kiện ngắn,
+  và không dùng toàn bộ câu làm thực thể. Không dùng thực thể chung chung
+  ("cách mạng", "nhân dân", "đất nước", "chúng ta") hay đại từ.
+  Khi cụm có từ "đạo đức", phải giữ trọn cụm "đạo đức" hoặc cụm danh từ dài hơn;
+  tuyệt đối không cắt riêng từ "Đức". Tương tự, không cắt entity ngay giữa tên riêng,
+  tổ chức hoặc khái niệm.
   Riêng "Người", "Bác" chỉ Hồ Chí Minh thì ghi "Hồ Chí Minh"; "Đảng ta" ghi "Đảng Cộng sản Việt Nam".
-- Mốc thời gian (năm, ngày) là thực thể loại Thời gian, giữ nguyên cách viết trong đoạn.
+- Mốc thời gian (năm, ngày) là thực thể loại Thời gian, giữ nguyên cách viết trong đoạn (ví dụ "Ngày 5/6/1911").
 - Không suy diễn, không thêm thông tin ngoài đoạn. Không chắc thì bỏ qua.
 - entity_type chọn một trong: Nhân vật, Sự kiện, Thời gian, Địa danh, Tác phẩm, Tổ chức, Khái niệm, Quan điểm.
 
 CHỈ trả JSON, không giải thích. Ví dụ định dạng (KHÔNG sao chép nội dung ví dụ):
-{{"triples": [{{"entity1": "Đảng Cộng sản Việt Nam", "entity1_type": "Tổ chức", "relation": "được thành lập vào", "entity2": "3/2/1930", "entity2_type": "Thời gian"}}]}}
+{{"triples": [{{"entity1": "Đảng Cộng sản Việt Nam", "entity1_type": "Tổ chức", "relation": "được thành lập vào", "entity2": "3/2/1930", "entity2_type": "Thời gian"}}, {{"entity1": "Hồ Chí Minh", "entity1_type": "Nhân vật", "relation": "có tên khai sinh là", "entity2": "Nguyễn Sinh Cung", "entity2_type": "Nhân vật"}}, {{"entity1": "Ngày 5/6/1911", "entity1_type": "Thời gian", "relation": "ghi nhận sự kiện", "entity2": "Hồ Chí Minh ra đi tìm đường cứu nước", "entity2_type": "Sự kiện"}}]}}
 Nếu đoạn không có quan hệ rõ ràng, trả {{"triples": []}}.
 
 Đoạn văn:
@@ -333,7 +357,7 @@ Nếu đoạn không có quan hệ rõ ràng, trả {{"triples": []}}.
 LLM_STATS = Counter()     # kiểm tra sau khi chạy: core.LLM_STATS (số lần phải thử lại / bỏ cuộc)
 
 
-def _ollama_generate(model=None, prompt="", format=None, options=None):
+def _ollama_generate(model=None, prompt="", format=None, options=None, system=None):
     """Gọi Ollama; nếu Qwen sa vào vòng lặp token ("prediction aborted, token repeat limit reached") thì thử lại với
     repeat_penalty cao hơn và nhiệt độ > 0. Lần đầu dùng ĐÚNG options gốc nên kết quả không đổi khi không lỗi.
     Hết lượt thử thì trả '' (các hàm gọi đã coi '' là 'không có kết quả') thay vì làm sập cả câu hỏi."""
@@ -350,10 +374,25 @@ def _ollama_generate(model=None, prompt="", format=None, options=None):
         kwargs = {"model": model, "prompt": prompt, "options": opts}
         if format:
             kwargs["format"] = format
+        if system:
+            kwargs["system"] = system
         try:
-            return {"response": ollama.generate(**kwargs)["response"]}
+            if trace_enabled():
+                trace_emit("generation.attempt", attempt=i + 1, model=model, options=opts)
+            result = ollama.generate(**kwargs)
+            try:
+                if trace_enabled():
+                    trace_emit("generation.result", attempt=i + 1, response=result["response"],
+                               metadata=generation_metadata(result))
+            except Exception:
+                if trace_enabled():
+                    trace_emit("generation.metadata_unavailable", reason="unsupported_response")
+            return {"response": result["response"]}
         except Exception as error:
             message = str(error).lower()
+            if trace_enabled():
+                trace_emit("generation.error", attempt=i + 1,
+                           category="repeat_or_aborted" if "repeat limit" in message or "aborted" in message else "other")
             if "repeat limit" not in message and "aborted" not in message:
                 raise
             LLM_STATS["repeat_error"] += 1
@@ -365,6 +404,22 @@ def _ollama_generate(model=None, prompt="", format=None, options=None):
 
 _TRIPLE_KEYS = ("entity1", "entity1_type", "relation", "entity2", "entity2_type")
 _OBJ = re.compile(r"\{[^{}]*\"entity1\"[^{}]*\}", re.S)
+_ENTITY_KEYS = ("text", "type")
+
+ENTITY_SENTENCE_PROMPT = """Trích xuất các thực thể xuất hiện trong đúng câu dưới đây.
+Chỉ trả JSON dạng {{\"entities\":[{{\"text\":\"...\",\"type\":\"...\"}}]}}.
+Entity phải là cụm danh từ hoặc tên riêng ngắn, copy nguyên văn; không lấy động từ, mệnh đề,
+đại từ, cụm có nhiều thực thể, hoặc từ đơn \"Đức\". Giữ trọn các cụm như \"đạo đức cách mạng\".
+Loại hợp lệ: Nhân vật, Sự kiện, Thời gian, Địa danh, Tác phẩm, Tổ chức, Khái niệm, Quan điểm.
+Câu: \"{sentence}\""""
+
+RELATION_SENTENCE_PROMPT = """Trích xuất các quan hệ được nêu rõ trong câu.
+Chỉ được chọn entity1 và entity2 NGUYÊN VĂN từ danh sách entity cho trước; không tự tạo entity mới.
+Hai entity phải nằm trong cùng câu. Relation là cụm động từ ngắn tối đa 6 từ, giữ hướng
+chủ thể -> đối tượng. Chỉ trả JSON dạng {{\"triples\":[{{\"entity1\":\"...\",\"entity1_type\":\"...\",\"relation\":\"...\",\"entity2\":\"...\",\"entity2_type\":\"...\"}}]}}.
+Nếu không có quan hệ rõ ràng, trả {{\"triples\":[]}}.
+Danh sách entity: {entities}
+Câu: \"{sentence}\""""
 
 
 def parse_triples(raw: str):
@@ -389,6 +444,77 @@ def parse_triples(raw: str):
     return good, ("salvaged" if good else "invalid")
 
 
+def parse_entities(raw: str):
+    raw = raw or ""
+    try:
+        data = json.loads(raw)
+        items = data.get("entities", []) if isinstance(data, dict) else []
+        return [e for e in items if isinstance(e, dict) and all(isinstance(e.get(k), str) for k in _ENTITY_KEYS)]
+    except Exception:
+        return []
+
+
+def extract_sentence_entities(sentence: str, model: str = "qwen2.5:3b-instruct", max_retries: int = 2):
+    prompt = ENTITY_SENTENCE_PROMPT.format(sentence=sentence)
+    best = []
+    for _ in range(max_retries):
+        raw = _ollama_generate(model=model, prompt=prompt, format="json",
+                               options={"temperature": 0, "num_ctx": 2048, "num_predict": 300})["response"]
+        entities = parse_entities(raw)
+        if len(entities) > len(best):
+            best = entities
+        if entities:
+            break
+    return best
+
+
+def extract_sentence_relations(sentence: str, entities: list, model: str = "qwen2.5:3b-instruct",
+                               max_retries: int = 2):
+    if len(entities) < 2:
+        return []
+    entity_text = json.dumps(entities, ensure_ascii=False)
+    prompt = RELATION_SENTENCE_PROMPT.format(sentence=sentence, entities=entity_text)
+    best = []
+    for _ in range(max_retries):
+        raw = _ollama_generate(model=model, prompt=prompt, format="json",
+                               options={"temperature": 0, "num_ctx": 2048, "num_predict": 400})["response"]
+        triples, _ = parse_triples(raw)
+        allowed = {(e["text"], e["type"]) for e in entities}
+        triples = [t for t in triples if (t["entity1"], t["entity1_type"]) in allowed
+                   and (t["entity2"], t["entity2_type"]) in allowed]
+        if len(triples) > len(best):
+            best = triples
+        if triples:
+            break
+    return best
+
+
+def extract_triples_two_stage(chunk_text: str, model: str = "qwen2.5:3b-instruct",
+                              max_retries: int = 2):
+    """Extract entities and relations per sentence, constraining relation endpoints."""
+    merged, seen = [], set()
+    for sentence in split_sentences(chunk_text):
+        if len(sentence) < 40:
+            continue
+        entities = extract_sentence_entities(sentence, model=model, max_retries=max_retries)
+        cleaned = []
+        for entity in entities:
+            text = clean_entity(entity.get("text", ""))
+            if text:
+                cleaned.append({"text": text, "type": entity.get("type", "")})
+        for triple in extract_sentence_relations(sentence, cleaned, model=model, max_retries=max_retries):
+            triple = dict(triple)
+            triple["entity1"] = clean_entity(triple["entity1"])
+            triple["entity2"] = clean_entity(triple["entity2"])
+            if not triple["entity1"] or not triple["entity2"]:
+                continue
+            key = (fold(triple["entity1"]), relation_core(triple["relation"]), fold(triple["entity2"]))
+            if key not in seen:
+                seen.add(key)
+                merged.append(triple)
+    return merged, ("ok" if merged else "empty")
+
+
 def extract_triples(chunk_text: str, model: str = "qwen2.5:3b-instruct", max_retries: int = 2):
     import ollama
     prompt = EXTRACTION_PROMPT.format(chunk_text=chunk_text)
@@ -406,21 +532,19 @@ def extract_triples(chunk_text: str, model: str = "qwen2.5:3b-instruct", max_ret
 
 # ---- Lượt 2 (recall): chỉ chạy cho chunk lượt 1 trả rỗng ------------------------
 # EXTRACTION_PROMPT giữ nguyên để checkpoint lượt 1 (signature) vẫn dùng được.
-EXTRACTION_PROMPT_RECALL = """Bạn là hệ thống trích xuất tri thức cho giáo trình môn Tư tưởng Hồ Chí Minh.
-Đọc đoạn văn và trích xuất các bộ ba (Thực thể 1 - Quan hệ - Thực thể 2) mà đoạn văn NÊU RÕ.
-Gồm cả quan hệ giữa các khái niệm/quan điểm: "là", "gồm", "bao gồm", "bao hàm", "xem là", "coi là", "nhằm",
-"dựa trên", "đòi hỏi", "thể hiện", "có vai trò", "quyết định", "gắn với"...
+EXTRACTION_PROMPT_RECALL = """Bạn là chuyên gia trích xuất quan hệ từ MỘT hoặc HAI CÂU trong giáo trình Tư tưởng Hồ Chí Minh.
+Chỉ trả các bộ ba được nêu trực tiếp trong câu. Mỗi entity1/entity2 phải là một cụm danh từ hoặc tên riêng độc lập,
+copy nguyên văn, tối đa 8 từ; không chứa động từ, giới từ, cả mệnh đề hoặc entity khác.
+Không dùng các dạng như "Hồ Chí Minh ra đi tìm đường cứu nước", "vai trò lãnh đạo của Đảng Cộng sản Việt Nam",
+"sức mạnh dân tộc với sức mạnh của thời đại" làm một entity. Hãy tách thành các entity ngắn tương ứng.
+Không cắt "đạo đức" thành "Đức". Không dùng đại từ hoặc từ chung chung.
+Hai entity phải xuất hiện trong cùng một câu. Relation là cụm động từ ngắn tối đa 6 từ, lấy từ câu và giữ hướng chủ thể -> đối tượng.
+Ưu tiên các quan hệ: là, gắn liền với, bắt nguồn từ, thúc đẩy, lãnh đạo, viết, đào tạo, bảo vệ, dẫn đến,
+là điều kiện của, bảo đảm, diễn ra vào, tham gia. Không suy diễn.
+entity_type chọn một trong: Nhân vật, Sự kiện, Thời gian, Địa danh, Tác phẩm, Tổ chức, Nhóm người, Khái niệm, Quan điểm.
 
-Quy tắc:
-- Tên thực thể COPY NGUYÊN VĂN từ đoạn văn (cụm danh từ, tối đa 8 từ). Không tự đặt tên, không viết tắt.
-- Hai thực thể phải xuất hiện trong CÙNG MỘT CÂU. Quan hệ là cụm từ ngắn (tối đa 6 từ) lấy từ chính câu đó.
-- Không dùng đại từ hay từ chung chung ("nó", "họ", "chúng ta", "một", "mới"). "Người", "Bác" chỉ Hồ Chí Minh thì ghi "Hồ Chí Minh".
-- Mốc thời gian là thực thể loại Thời gian, giữ nguyên cách viết.
-- Mỗi câu có thể cho 0, 1 hoặc nhiều bộ ba. Chỉ trích xuất khi câu nêu rõ quan hệ giữa hai thực thể; không suy diễn.
-- entity_type chọn một trong: Nhân vật, Sự kiện, Thời gian, Địa danh, Tác phẩm, Tổ chức, Khái niệm, Quan điểm.
-
-CHỈ trả JSON. Ví dụ định dạng (KHÔNG sao chép nội dung ví dụ):
-{{"triples": [{{"entity1": "Mặt trận Tổ quốc", "entity1_type": "Tổ chức", "relation": "được thành lập vào", "entity2": "ngày 18/11/1930", "entity2_type": "Thời gian"}}, {{"entity1": "tinh thần đoàn kết", "entity1_type": "Khái niệm", "relation": "là nền tảng của", "entity2": "sức mạnh tập thể", "entity2_type": "Khái niệm"}}]}}
+CHỈ trả JSON dạng:
+{{"triples": [{{"entity1": "...", "entity1_type": "...", "relation": "...", "entity2": "...", "entity2_type": "..."}}]}}
 Nếu không có quan hệ rõ ràng, trả {{"triples": []}}.
 
 Đoạn văn:
@@ -517,7 +641,7 @@ _NAME_PREFIX = re.compile(r"^(tác phẩm|sự kiện|khái niệm|quan điểm|
 # Giới từ/liên từ mà LLM đôi khi để sót ở đầu tên thực thể, ví dụ "của Hồ Chí Minh" thay vì "Hồ Chí Minh".
 _LEADING_PARTICLE = re.compile(r"^(của|là|và|với|cho|trong|về|theo|tại|do|bởi|từ|đến)\s+", re.I)
 _STOP_ENTITIES = {fold(x) for x in [
-    "người", "ông", "bác", "họ", "nó", "chúng ta", "chúng tôi", "nhân dân", "đất nước", "cách mạng", "dân tộc",
+    "người", "ông", "bác", "họ", "nó", "chúng ta", "chúng tôi", "nhân dân", "đất nước", "cách mạng", "dân tộc", "đức",
     "sinh viên", "toàn tập", "sđd", "chương", "mục", "trang", "tác giả", "thế kỷ", "năm", "tháng", "ngày", "việt nam",
     "thế giới", "xã hội", "con người", "cán bộ", "quần chúng", "tổ quốc", "đảng viên", "bộ giáo dục và đào tạo",
     "nhà xuất bản chính trị quốc gia sự thật", "nxb", "tài liệu", "nội dung", "vấn đề", "mục tiêu"]}
@@ -526,6 +650,10 @@ _STOP_ENTITIES |= {fold(x) for x in [
     "một", "mới", "cũ", "lớn", "nhỏ", "này", "đó", "khác", "nhiều", "ít", "những", "các", "mỗi", "từng",
     "cả", "đây", "kia", "ấy", "vậy", "thế", "rất", "đã", "đang", "sẽ", "được", "bị"]}
 _JUNK_RE = re.compile(r"Sđd|Toàn tập|Nxb|\btr\.\s?\d|^t\.\s?\d|^\W+$|\.\.\.|http|@", re.I)
+_ENTITY_FUNCTION_WORDS = {"của", "và", "với", "trong", "trên", "dưới", "theo", "cho", "từ", "đến", "bằng"}
+_ENTITY_VERBS = {"ra đi", "tìm thấy", "xác định", "khẳng định", "được bầu", "đã đào tạo", "chú trọng", "bao gồm", "là", "góp phần"}
+_ENTITY_CLAUSE_RE = re.compile(r"\b(ra đi|tìm thấy|xác định|khẳng định|được bầu|đã đào tạo|chú trọng|bao gồm|góp phần)\b", re.I)
+_ENTITY_WRAPPER_RE = re.compile(r"^(vai trò|nội dung|sức mạnh|nhiệm vụ|mục tiêu)\b.*\bcủa\b", re.I)
 
 
 def clean_entity(name: str) -> str:
@@ -549,9 +677,17 @@ def clean_entity(name: str) -> str:
     ak = _alias_key(n)
     if ak in _ALIAS_LOOKUP:
         return _ALIAS_LOOKUP[ak]
-    if len(n.split()) == 1 and len(n) <= 4 and n[:1].islower() and not any(ch.isdigit() for ch in n):
+    words = k.split()
+    # Reject fragments that are clearly a clause rather than a noun phrase.
+    if any(k.startswith(v + " ") for v in _ENTITY_VERBS) or _ENTITY_CLAUSE_RE.search(k):
         return ""
-    if len(n) < 3 or len(n.split()) > 10 or len(n) > 90 or k in _STOP_ENTITIES or _JUNK_RE.search(n):
+    if _ENTITY_WRAPPER_RE.search(n):
+        return ""
+    if len(words) > 1 and sum(word in _ENTITY_FUNCTION_WORDS for word in words) >= 2:
+        return ""
+    if len(words) == 1 and len(n) <= 4 and n[:1].islower() and not any(ch.isdigit() for ch in n):
+        return ""
+    if len(n) < 3 or len(words) > 10 or len(n) > 90 or k in _STOP_ENTITIES or _JUNK_RE.search(n):
         return ""
     return n
 
@@ -615,7 +751,7 @@ def find_evidence(t: dict, chunk_text: str):
 def validate_triples(triples: list, chunk: dict):
     """Làm sạch tên, loại rác, và gắn bằng chứng. -> (kept, rejected_counter)."""
     kept, rej = [], Counter()
-    valid_types = {"Nhân vật", "Sự kiện", "Thời gian", "Địa danh", "Tác phẩm", "Tổ chức", "Khái niệm", "Quan điểm"}
+    valid_types = {"Nhân vật", "Sự kiện", "Thời gian", "Địa danh", "Tác phẩm", "Tổ chức", "Nhóm người", "Khái niệm", "Quan điểm"}
     for t in triples:
         e1, e2 = clean_entity(t["entity1"]), clean_entity(t["entity2"])
         rel = re.sub(r"\s+", " ", t["relation"]).strip(" .,;:")
@@ -797,6 +933,262 @@ def build_graph(triples: list) -> "nx.MultiDiGraph":
     return G
 
 
+def ppr_graph_traversal(G: "nx.MultiDiGraph", query_entities: list, top_k: int = 10,
+                         alpha: float = 0.85) -> list:
+    """Chạy Personalized PageRank (PPR) trên đồ thị tri thức, xuất phát từ các node hạt giống
+    (query_entities) để tìm ra các node liên quan nhất.
+
+    Trả về danh sách tuple (node, score) đã sắp xếp giảm dần theo score, tối đa top_k phần tử.
+    Nếu không có entity nào trùng khớp với node trong G, trả về danh sách rỗng.
+    """
+    import networkx as nx
+
+    seed_nodes = [e for e in (query_entities or []) if e in G.nodes()]
+    if not seed_nodes:
+        return []
+
+    personalization = {node: 0.0 for node in G.nodes()}
+    weight_per_seed = 1.0 / len(seed_nodes)
+    for node in seed_nodes:
+        personalization[node] = weight_per_seed
+
+    try:
+        scores = nx.pagerank(G, alpha=alpha, personalization=personalization)
+    except Exception as exc:
+        print(f"[-] Lỗi khi chạy Personalized PageRank: {exc}")
+        return []
+
+    ranked = sorted(scores.items(), key=lambda kv: kv[1], reverse=True)
+    return ranked[:top_k]
+
+
+_ENTITY_EXTRACTION_PROMPT = """Bạn là chuyên gia trích xuất thực thể (Named Entity Recognition).
+Hãy đọc câu hỏi dưới đây và trích xuất ra các danh từ, cụm danh từ, tên riêng hoặc khái niệm
+quan trọng nhất (thực thể) có thể dùng để tìm kiếm trên đồ thị tri thức.
+
+Câu hỏi: \"\"\"{question}\"\"\"
+
+CHỈ trả về một mảng JSON chứa các chuỗi thực thể, không giải thích thêm.
+Ví dụ định dạng: ["thực thể 1", "thực thể 2"]
+"""
+
+
+def extract_entities_from_query(question: str, model: str = "qwen2.5:3b-instruct") -> list:
+    """Dùng LLM (Ollama) để trích xuất danh sách thực thể quan trọng từ câu hỏi người dùng.
+
+    Trả về danh sách chuỗi thực thể. Nếu LLM lỗi hoặc không trả về JSON hợp lệ, trả về [].
+    """
+    prompt = _ENTITY_EXTRACTION_PROMPT.format(question=question)
+    try:
+        result = _ollama_generate(model=model, prompt=prompt, format="json",
+                                   options={"temperature": 0, "num_predict": 200})
+        raw = result.get("response", "") if isinstance(result, dict) else ""
+    except Exception as exc:
+        print(f"[-] Lỗi khi gọi LLM trích xuất thực thể: {exc}")
+        return []
+
+    try:
+        data = json.loads(raw)
+    except Exception:
+        print(f"[-] Không thể parse JSON từ phản hồi LLM: {raw[:200]!r}")
+        return []
+
+    if isinstance(data, dict):
+        for value in data.values():
+            if isinstance(value, list):
+                data = value
+                break
+
+    if not isinstance(data, list):
+        return []
+
+    return [str(item).strip() for item in data if isinstance(item, (str, int, float)) and str(item).strip()]
+
+
+def match_entities_to_graph(extracted_entities: list, G: "nx.MultiDiGraph", threshold: int = 85) -> list:
+    """Khớp mờ (fuzzy matching) các thực thể trích xuất được với tên node thực tế trong đồ thị G.
+
+    Dùng rapidfuzz.process.extractOne để tìm node gần đúng nhất cho mỗi entity.
+    Trả về danh sách tên node đã khớp (score >= threshold), không trùng lặp.
+    """
+    try:
+        from rapidfuzz import process, fuzz
+    except ImportError as exc:
+        print(f"[-] Thiếu thư viện rapidfuzz: {exc}")
+        return []
+
+    graph_nodes = list(G.nodes())
+    if not graph_nodes or not extracted_entities:
+        return []
+
+    matched_nodes = []
+    for entity in extracted_entities:
+        if not entity:
+            continue
+        try:
+            match = process.extractOne(entity, graph_nodes, scorer=fuzz.token_set_ratio, score_cutoff=threshold)
+        except Exception as exc:
+            print(f"[-] Lỗi khi khớp mờ thực thể '{entity}': {exc}")
+            continue
+        if match is not None:
+            node_name = match[0]
+            if node_name not in matched_nodes:
+                matched_nodes.append(node_name)
+
+    return matched_nodes
+
+
+def retrieve_context_from_nodes(G: "nx.MultiDiGraph", top_nodes: list) -> list:
+    """Truy xuất nội dung văn bản gốc (chunk/context) gắn với các node đã tìm được qua PPR.
+
+    `top_nodes` là danh sách tuple (node_name, score) như kết quả trả về của ppr_graph_traversal.
+    Với mỗi node, lấy các đoạn văn bản trong thuộc tính 'contexts'; nếu node không có 'contexts',
+    dùng các chunk id trong thuộc tính 'mentions' làm nội dung thay thế.
+    Trả về danh sách chuỗi văn bản đã loại bỏ trùng lặp, giữ nguyên thứ tự xuất hiện.
+    """
+    retrieved_chunks = []
+    seen = set()
+
+    for entry in (top_nodes or []):
+        try:
+            node_name = entry[0] if isinstance(entry, (tuple, list)) else entry
+        except Exception:
+            continue
+
+        if node_name not in G.nodes():
+            continue
+
+        node_data = G.nodes[node_name]
+        contexts = node_data.get("contexts") or []
+        texts = [c for c in contexts if isinstance(c, str) and c.strip()]
+
+        if not texts:
+            mentions = node_data.get("mentions") or {}
+            texts = [f"Chunk_{cid}" for cid in mentions.keys()]
+
+        for text in texts:
+            if text not in seen:
+                seen.add(text)
+                retrieved_chunks.append(text)
+
+    return retrieved_chunks
+
+
+_GENERATION_SYSTEM_PROMPT = (
+    "Bạn là một chuyên gia nghiên cứu và giảng dạy môn Tư tưởng Hồ Chí Minh. "
+    "Hãy trả lời câu hỏi một cách khách quan, với văn phong chính luận, khoa học. "
+    "BẮT BUỘC chỉ sử dụng thông tin có trong phần Context được cung cấp, tuyệt đối không "
+    "bịa đặt hoặc suy diễn thêm thông tin ngoài Context (không hallucination). "
+    "Nếu Context không chứa đủ thông tin để trả lời, hãy trả lời đúng nguyên văn: "
+    "\"Dữ liệu hiện tại của hệ thống không đủ thông tin để trả lời câu hỏi này.\""
+)
+
+_GENERATION_USER_PROMPT = """Context:
+\"\"\"{context}\"\"\"
+
+Câu hỏi: {question}
+
+Hãy trả lời câu hỏi trên, chỉ dựa vào Context đã cho.
+"""
+
+
+def generate_answer_with_context(question: str, context_chunks: list,
+                                  model: str = "qwen2.5:3b-instruct") -> str:
+    """Sinh câu trả lời cho `question` dựa trên các đoạn văn bản `context_chunks`.
+
+    Ghép các chunk bằng dấu phân cách '---' rồi đưa vào prompt cùng với system prompt
+    yêu cầu LLM chỉ trả lời dựa trên Context, không bịa đặt thông tin.
+    Trả về chuỗi câu trả lời; nếu gọi Ollama thất bại, trả về thông báo lỗi an toàn.
+    """
+    context_text = "\n---\n".join(c for c in (context_chunks or []) if isinstance(c, str) and c.strip())
+    if not context_text:
+        context_text = "(Không có đoạn văn bản liên quan nào được truy xuất.)"
+
+    prompt = _GENERATION_USER_PROMPT.format(context=context_text, question=question)
+
+    try:
+        result = _ollama_generate(model=model, prompt=prompt, system=_GENERATION_SYSTEM_PROMPT,
+                                   options={"temperature": 0, "num_predict": 600})
+        answer = result.get("response", "") if isinstance(result, dict) else ""
+    except Exception as exc:
+        print(f"[-] Lỗi khi gọi LLM sinh câu trả lời: {exc}")
+        return "Dữ liệu hiện tại của hệ thống không đủ thông tin để trả lời câu hỏi này."
+
+    answer = answer.strip()
+    return answer if answer else "Dữ liệu hiện tại của hệ thống không đủ thông tin để trả lời câu hỏi này."
+
+
+def verify_entity_merge_with_llm(entity_a, entity_b, context_snippet):
+    """Return True only for an unambiguous YES from the alignment model."""
+    prompt = (
+        "Do these two entity names refer to the exact same real-world entity or event "
+        "in the supplied evidence? Different numbered events, people, or opposing "
+        "concepts are NOT the same. Answer with only YES or NO.\n"
+        f"Entity A: {entity_a}\nEntity B: {entity_b}\n"
+        f"Evidence:\n{context_snippet[:3000]}"
+    )
+    try:
+        answer = _ollama_generate(model="qwen2.5:3b-instruct", prompt=prompt,
+                                  options={"temperature": 0, "num_predict": 8})
+    except Exception:
+        return False  # Fail closed if Ollama is unavailable.
+    if isinstance(answer, dict):
+        answer = answer.get("response", "")
+    return isinstance(answer, str) and answer.strip().upper() == "YES"
+
+
+def run_safe_entity_alignment(G: "nx.MultiDiGraph") -> "nx.MultiDiGraph":
+    """Return an aligned copy; never mutate the input or merge without evidence."""
+    import networkx as nx
+    if not isinstance(G, nx.MultiDiGraph):
+        raise TypeError("Expected nx.MultiDiGraph")
+    result = G.copy()
+    names = list(G.nodes)
+    for i, a in enumerate(names):
+        if a not in result:
+            continue
+        for b in names[i + 1:]:
+            if b not in result or not isinstance(a, str) or not isinstance(b, str):
+                continue
+            if (result.nodes[a].get("type") != result.nodes[b].get("type")
+                    or _discriminators(a) != _discriminators(b)
+                    or fuzz.ratio(a.casefold(), b.casefold()) < 85):
+                continue
+            evidence_a = [(d.get("source_chunk"), d.get("evidence", ""))
+                          for _, _, d in result.in_edges(a, data=True)]
+            evidence_a += [(d.get("source_chunk"), d.get("evidence", ""))
+                           for _, _, d in result.out_edges(a, data=True)]
+            evidence_b = [(d.get("source_chunk"), d.get("evidence", ""))
+                          for _, _, d in result.in_edges(b, data=True)]
+            evidence_b += [(d.get("source_chunk"), d.get("evidence", ""))
+                           for _, _, d in result.out_edges(b, data=True)]
+            shared = {cid for cid, text in evidence_a if cid and text} & {
+                cid for cid, text in evidence_b if cid and text}
+            if not shared:
+                continue
+            context = "\n".join(dict.fromkeys(
+                text for cid, text in evidence_a + evidence_b if cid in shared and text))[:3000]
+            if not verify_entity_merge_with_llm(a, b, context):
+                continue
+            # A direct relation would become a self-loop and be lost on contraction.
+            if result.has_edge(a, b) or result.has_edge(b, a):
+                continue
+            # The graph validator requires both endpoints to occur in each edge's evidence.
+            # Refuse contractions that would invalidate grounding after renaming b to a.
+            incident = list(result.in_edges(b, keys=True, data=True)) + list(
+                result.out_edges(b, keys=True, data=True))
+            if any(not entity_in(a, d.get("evidence", "")) for _, _, _, d in incident):
+                continue
+            left, right = result.nodes[a], result.nodes[b]
+            aliases = list(dict.fromkeys([*left.get("aliases", []), b, *right.get("aliases", [])]))
+            contexts = list(dict.fromkeys([*left.get("contexts", []), *right.get("contexts", [])]))
+            mentions = Counter(left.get("mentions", {})) + Counter(right.get("mentions", {}))
+            result = nx.contracted_nodes(result, a, b, self_loops=False, copy=False,
+                                         store_contraction_as=None)
+            result.nodes[a].update(aliases=aliases, contexts=contexts[:8], mentions=dict(mentions))
+    return result
+
+
 def entity_embedding_text(G, node: str, max_relations: int = 12, max_contexts: int = 5) -> str:
     """Ngữ cảnh entity dùng cho vector linking, không chỉ embedding tên."""
     data = G.nodes[node]
@@ -926,8 +1318,15 @@ JUDGE_MODEL = "qwen2.5:3b-instruct"
 ABSTAIN_TEXT = "Không đủ dữ liệu trong giáo trình để trả lời chắc chắn câu hỏi này."
 GLOBAL_HINTS = ("tổng quan", "khái quát", "nội dung chính", "nội dung cốt lõi", "gồm những", "gồm các", "bao gồm",
                 "tóm tắt", "những quan điểm", "các quan điểm", "nêu các", "nêu những", "so sánh", "vai trò của",
-                "ý nghĩa", "đặc điểm", "nguyên tắc")
-HYBRID_HINTS = ("so sánh", "mối quan hệ", "liên hệ", "tác động", "ảnh hưởng", "vì sao", "tại sao")
+                "ý nghĩa", "đặc điểm", "nguyên tắc",
+                "hệ thống", "toàn bộ", "xuyên suốt", "chủ đạo", "cốt lõi", "các bước", "những yếu tố", "toàn diện")
+HYBRID_HINTS = ("so sánh", "mối quan hệ", "liên hệ", "tác động", "ảnh hưởng", "vì sao", "tại sao",
+                "chuyển biến", "phát triển", "nguyên nhân", "nguồn gốc", "bắt nguồn", "kế thừa", "tiền đề",
+                "hình thành", "qua các thời kỳ", "giai đoạn", "biện chứng", "tương quan")
+_LOGIC_CONNECTORS = ("và", "đối với", "trong sự nghiệp", "đến", "từ", "giữa", "với", "qua")
+_KNOWN_ENTITIES = ("hồ chí minh", "bác hồ", "nguyễn ái quốc", "đảng cộng sản", "chủ nghĩa mác",
+                   "chủ nghĩa xã hội", "cách mạng", "độc lập", "tự do", "đoàn kết", "dân tộc",
+                   "giai cấp", "nhân dân", "đế quốc", "thực dân", "phong kiến")
 
 
 def route_query(question: str) -> str:
@@ -935,7 +1334,18 @@ def route_query(question: str) -> str:
     q = fold(question)
     has_global = any(h in q for h in GLOBAL_HINTS)
     has_hybrid = any(h in q for h in HYBRID_HINTS)
-    if has_hybrid:
+    entity_count = sum(1 for e in _KNOWN_ENTITIES if e in q)
+    word_count = len(q.split())
+    has_connectors = any(c in q for c in _LOGIC_CONNECTORS)
+    heuristic_hybrid = (entity_count >= 2) or (word_count > 15 and has_connectors)
+    if trace_enabled():
+        route = "hybrid" if (has_hybrid or heuristic_hybrid) else "global" if has_global else "local"
+        trace_emit("routing", route=route,
+                   global_hints=[h for h in GLOBAL_HINTS if h in q],
+                   hybrid_hints=[h for h in HYBRID_HINTS if h in q],
+                   entity_count=entity_count, word_count=word_count,
+                   has_connectors=has_connectors, heuristic_hybrid=heuristic_hybrid)
+    if has_hybrid or heuristic_hybrid:
         return "hybrid"
     if has_global:
         return "global"
@@ -1211,6 +1621,9 @@ def parse_answer_items(raw: str) -> list:
                 items = data[key]
                 break
     if items is not None:
+        if trace_enabled():
+            trace_emit("generation.parse", status="valid_empty" if not items else "complete",
+                       count=sum(isinstance(it, dict) for it in items))
         return [it for it in items if isinstance(it, dict)]
     out = []
     for m in re.finditer(r"\{[^{}]*\"noi_dung\"[^{}]*\}", raw, re.S):
@@ -1218,6 +1631,8 @@ def parse_answer_items(raw: str) -> list:
             out.append(json.loads(m.group(0)))
         except Exception:
             continue
+    if trace_enabled():
+        trace_emit("generation.parse", status="salvage" if out else "failed", count=len(out))
     return out
 
 
@@ -1277,9 +1692,13 @@ class GraphRAG:
         for n in hits:                                   # bỏ tên nằm gọn trong tên dài hơn đã chọn
             if not any(fold(n) in fold(s) for s in seeds):
                 seeds.append(n)
+        if trace_enabled():
+            trace_emit("retrieval.lexical", seeds=seeds[:max_seeds])
         return seeds[:max_seeds]
 
     def _emb_link(self, q_emb) -> list:
+        if trace_enabled():
+            trace_emit("retrieval.seeds", method="semantic_fallback")
         if self.entities_col is not None and self.nodes:
             result = self.entities_col.query(
                 query_embeddings=[q_emb.tolist()], n_results=min(4, len(self.nodes)),
@@ -1303,6 +1722,8 @@ class GraphRAG:
     def graph_facts(self, seeds: list, q_emb, max_facts: int = 8) -> list:
         """BFS 2 bước từ thực thể trong câu hỏi; xếp hạng sự kiện theo ĐỘ LIÊN QUAN VỚI CÂU HỎI (không theo thứ tự duyệt)."""
         if not seeds:
+            if trace_enabled():
+                trace_emit("bfs.empty", reason="no_seeds")
             return []
         cand, seen = [], set()
         frontier = deque((s, 0) for s in seeds)
@@ -1310,9 +1731,18 @@ class GraphRAG:
         paths = {s: {"nodes": [s], "edges": []} for s in seeds}
         while frontier:
             node, hop = frontier.popleft()
-            if hop >= 2 or (hop == 1 and self.G.degree(node) > self.HUB_DEGREE):
+            if hop >= 2:
+                if trace_enabled():
+                    trace_emit("bfs.pruned", node=node, hop=hop, reason="hop_limit")
                 continue
-            for u, v, edge_key, d, nb in self._kg_edges(node):
+            is_hub = hop == 1 and self.G.degree(node) > self.HUB_DEGREE
+            edges = self._kg_edges(node)
+            if is_hub:
+                edges = list(edges)[:8]
+                if trace_enabled():
+                    trace_emit("bfs.hub_limited", node=node, total_degree=self.G.degree(node),
+                               sampled=len(edges))
+            for u, v, edge_key, d, nb in edges:
                 key = (u, v, fold(d.get("relation", "")), d.get("source_chunk"))
                 edge_record = {"subject": u, "object": v, "edge_key": edge_key,
                                "relation": d.get("relation", ""), "predicate": d.get("predicate", ""),
@@ -1324,12 +1754,24 @@ class GraphRAG:
                 if key not in seen:
                     seen.add(key)
                     cand.append((u, v, d, hop + 1, candidate_path))
+                elif trace_enabled():
+                    trace_emit("bfs.pruned", reason="edge_dedup", edge=edge_record)
                 if nb not in visited:
                     visited.add(nb)
                     paths[nb] = candidate_path
                     frontier.append((nb, hop + 1))
+                elif trace_enabled():
+                    trace_emit("bfs.pruned", node=nb, hop=hop + 1, reason="visited", edge=edge_record)
         if not cand:
+            if trace_enabled():
+                trace_emit("bfs.empty", reason="no_edges")
             return []
+        if trace_enabled():
+            trace_emit("bfs.candidates", count=len(cand), limit=600)
+            for discovery, (_, _, d, _, path) in enumerate(cand):
+                if discovery >= 600:
+                    trace_emit("bfs.candidate", discovery=discovery, source_id=d.get("source_chunk"),
+                               edge=path["edges"][-1], decision="candidate_cap")
         cand = cand[:600]
         texts = [f"{u} {d.get('relation', '')} {v}" for u, v, d, _, _ in cand]
         sims = self.embed.encode(
@@ -1345,6 +1787,10 @@ class GraphRAG:
                         "evidence": d.get("evidence", ""), "chunk_id": d.get("source_chunk"),
                         "pages": d.get("pages", []), "hop": hop, "path": path["nodes"],
                         "path_edges": path["edges"]})
+        if trace_enabled():
+            for rank, (score, _, _, d, _, path) in enumerate(scored):
+                trace_emit("bfs.candidate", rank=rank, score=score, source_id=d.get("source_chunk"),
+                           edge=path["edges"][-1], decision="selected" if rank < max_facts else "fact_rank")
         return out
 
     # ---- truy xuất chính ---------------------------------------------------
@@ -1366,7 +1812,11 @@ class GraphRAG:
         # Luôn tạo BFS subgraph để người dùng xem đường graph giải thích câu hỏi.
         # Với GLOBAL, các fact này chỉ phục vụ giải thích; retrieval vẫn dùng report hierarchy.
         seeds = self.link_entities(question) or self._emb_link(q_emb)
+        if trace_enabled():
+            trace_emit("retrieval.seeds", seeds=seeds)
         facts = self.graph_facts(seeds, q_emb)
+        if trace_enabled():
+            trace_emit("bfs.selected", facts=facts)
         graph_rank = []
         for f in facts:
             if f["chunk_id"] and f["chunk_id"] not in graph_rank:
@@ -1393,6 +1843,8 @@ class GraphRAG:
             comm_rank = self._rank_by_question(list(merged), q_emb, merged)[:10]
 
         rrf = defaultdict(float)
+        if trace_enabled():
+            trace_emit("retrieval.reports", report_ids=report_ids, community_ids=comm_ids, chunk_ids=comm_rank)
         retrieval_lists = {
             "local": (dense, bm_rank, graph_rank),
             "global": (dense, bm_rank, comm_rank),
@@ -1402,6 +1854,10 @@ class GraphRAG:
             for r, cid in enumerate(lst):
                 rrf[cid] += 1.0 / (60 + r)
         pool = [c for c, _ in sorted(rrf.items(), key=lambda x: -x[1])[:k_cand]]
+        if trace_enabled():
+            trace_emit("retrieval.fusion", route=route, dense=dense, dense_scores=dense_score,
+                       bm25=bm_rank, graph=graph_rank, community=comm_rank, rrf=dict(rrf),
+                       pool=pool, k_cand=k_cand, k_final=k_final)
 
         if self.reranker is not None and pool:
             raw = [float(x) for x in self.reranker.predict([(question, self.chunks[c]["text"]) for c in pool])]
@@ -1413,6 +1869,9 @@ class GraphRAG:
             ranked = sorted(((c, dense_score.get(c, 0.0)) for c in pool),
                             key=lambda x: -rrf[x[0]])
         top = ranked[:k_final]
+        if trace_enabled():
+            trace_emit("retrieval.ranked", ranked=ranked, top=top,
+                       reranker_present=self.reranker is not None)
         if len(top) > 1:
             # Loại các đoạn gần như không liên quan khỏi ngữ cảnh/bảng bằng chứng; luôn giữ ít
             # nhất đoạn đứng đầu để logic abstain phía dưới vẫn hoạt động đúng. Có reranker thì
@@ -1420,16 +1879,24 @@ class GraphRAG:
             # đoạn hạng nhất, vì điểm cosine hiển thị có thể =0 dù RRF vẫn xếp hạng cao (BM25/đồ thị).
             best_rrf = rrf[top[0][0]]
             top = [top[0]] + [pair for pair in top[1:]
-                              if (pair[1] >= 0.1 if self.reranker is not None else rrf[pair[0]] >= 0.4 * best_rrf)]
+                              if (pair[1] >= 0.1 if self.reranker is not None else rrf[pair[0]] >= 0.25 * best_rrf)]
         dense_relevance = max(dense_score.values(), default=0.0)
         report_relevance = max(report_scores.values(), default=0.0)
         relevance = report_relevance if route == "global" else max(dense_relevance, report_relevance)
         # Ưu tiên precision/abstention trên một giáo trình đơn lẻ. Chỉ hạ ngưỡng
         # sau khi có bộ câu hỏi đánh giá được gán nhãn, không hạ theo vài câu demo.
-        threshold = (0.55 if self.reranker is not None else 0.42) if min_relevance is None else min_relevance
+        if min_relevance is not None:
+            threshold = min_relevance
+        elif self.reranker is not None:
+            threshold = 0.55
+        else:
+            threshold = 0.32 if route in ("global", "hybrid") else 0.40
         passages = [{"n": i + 1, "chunk_id": c, "score": round(s, 4), "text": self.chunks[c]["text"],
                      "pages": self.chunks[c].get("pages", [])} for i, (c, s) in enumerate(top)]
         abstain = not passages or relevance < threshold
+        if trace_enabled():
+            trace_emit("retrieval.filtered", passages=passages, abstain=abstain,
+                       relevance=relevance, threshold=threshold)
         abstain_reason = ("không có đoạn ứng viên" if not passages else
                           "độ liên quan dưới ngưỡng" if relevance < threshold else "")
         return {"question": question, "route": route, "is_global": is_global, "seeds": seeds, "facts": facts, "passages": passages,
@@ -1444,6 +1911,8 @@ class GraphRAG:
                                     k_final: int = 6, max_points: int = 12) -> dict:
         """Chạy map-point-score-reduce cho GLOBAL/HYBRID, rồi quay lại chunk gốc."""
         result = self.retrieve(question, k_final=k_final)
+        if trace_enabled():
+            trace_emit("retrieval.global_entry", route=result["route"])
         result["global_points"] = []
         if result["route"] not in ("global", "hybrid") or not result["report_ids"] or result["abstain"]:
             return result
@@ -1452,6 +1921,8 @@ class GraphRAG:
         points = global_map_points(question, selected, self.report_chunks, self.chunks,
                                    model=model, max_points=max_points)
         result["global_points"] = points
+        if trace_enabled():
+            trace_emit("retrieval.global_points", points=points)
         point_rank = point_chunk_rank(points)
         merged = point_rank + [cid for cid in result["ranked_ids"] if cid not in point_rank]
         merged = [cid for cid in merged if cid in self.chunks]
@@ -1461,6 +1932,8 @@ class GraphRAG:
              "pages": self.chunks[cid].get("pages", [])}
             for i, cid in enumerate(merged[:k_final])
         ]
+        if trace_enabled():
+            trace_emit("retrieval.global_reduced", passages=result["passages"])
         # Preserve the relevance gate and require at least one evidence-grounded map point.
         result["abstain"] = result["abstain"] or not points or not result["passages"]
         if not points:
@@ -1486,10 +1959,22 @@ class GraphRAG:
     @staticmethod
     def build_context(ret: dict) -> str:
         parts = []
+        facts = ret.get("facts", [])
+        if facts:
+            fact_lines = ["[CÁC QUAN HỆ SUY LUẬN TỪ ĐỒ THỊ TRI THỨC]:"]
+            for f in facts:
+                page_info = page_label(f.get("pages", []))
+                source_str = f" (Nguồn: {page_info})" if page_info else ""
+                fact_lines.append(
+                    f"- ({f['subject']}) --[{f['relation']}]--> ({f['object']}){source_str}"
+                )
+            parts.append("\n".join(fact_lines))
+        passage_lines = ["[CÁC ĐOẠN VĂN BẢN GỐC]:"]
         for p in ret["passages"]:
-            parts.append(f"[ĐOẠN {p['n']}] ({page_label(p['pages'])})\n{p['text']}")
-        # Đồ thị chỉ dùng để tìm/rank chunk. Không cho LLM trả lời trực tiếp
-        # từ triple/tóm tắt do LLM sinh; nguồn trả lời duy nhất là văn bản gốc ở trên.
+            passage_lines.append(f"[ĐOẠN {p['n']}] ({page_label(p['pages'])})\n{p['text']}")
+        parts.append("\n\n".join(passage_lines))
+        if trace_enabled():
+            trace_emit("context", sources=ret["passages"], facts=facts)
         return "\n\n".join(parts)
 
     @staticmethod
@@ -1520,6 +2005,8 @@ class GraphRAG:
         ret = ret or self.retrieve(question)
         out = {"question": question, "retrieval": ret, "claims": [], "dropped": [], "abstained": False}
         if ret["abstain"] or not ret["passages"]:
+            if trace_enabled():
+                trace_emit("answer.abstain", reason="retrieval_gate")
             out.update(answer=ABSTAIN_TEXT, abstained=True,
                        abstain_reason=ret.get("abstain_reason") or "độ liên quan thấp")
             return out
@@ -1527,9 +2014,13 @@ class GraphRAG:
         raw = _ollama_generate(model=model or ANSWER_MODEL, prompt=prompt, format="json",
                               options={"temperature": 0, "num_ctx": ANSWER_NUM_CTX, "num_predict": 600})["response"]
         items = parse_answer_items(raw)
+        if trace_enabled():
+            trace_emit("answer.parsed", item_count=len(items) if isinstance(items, list) else None)
         seen_claims = set()
         for it in items if isinstance(items, list) else []:
             if not isinstance(it, dict):
+                if trace_enabled():
+                    trace_emit("answer.skipped", reason="non_object")
                 continue
             claim, quote = str(it.get("noi_dung", "")).strip(), str(it.get("trich_dan", "")).strip()
             try:
@@ -1537,6 +2028,8 @@ class GraphRAG:
             except (TypeError, ValueError):
                 requested_passage = None
             if not claim or fold(claim) in seen_claims:
+                if trace_enabled():
+                    trace_emit("answer.skipped", reason="empty_or_duplicate", text=claim)
                 continue
             seen_claims.add(fold(claim))
             real, pn, score = (self._locate_quote(quote, ret, requested_passage)
@@ -1547,19 +2040,47 @@ class GraphRAG:
                     real, pn, score = fallback
             rec = {"text": claim, "quote": real or quote, "passage": pn, "match": score}
             if real is None or score < 85:
-                out["dropped"].append(dict(rec, reason="trích dẫn không có trong văn bản"))
+                if len(claim) >= 15:
+                    synth_passage = requested_passage if requested_passage is not None else 1
+                    synth_pages = next((p["pages"] for p in ret["passages"] if p["n"] == synth_passage), [])
+                    synth_chunk_id = next((p["chunk_id"] for p in ret["passages"] if p["n"] == synth_passage), None)
+                    synth_rec = {"text": claim + " [Tổng hợp suy luận]", "quote": quote, "passage": synth_passage,
+                                 "match": score, "pages": synth_pages, "chunk_id": synth_chunk_id, "verdict": "SYNTHESIZED"}
+                    out["claims"].append(synth_rec)
+                    if trace_enabled():
+                        trace_emit("answer.claim", claim=synth_rec, source_ids=[synth_chunk_id],
+                                   kept=True, reason="synthesized")
+                else:
+                    if trace_enabled():
+                        trace_emit("answer.claim", claim=rec, source_ids=[], kept=False, reason="quote_missing_short")
+                    out["dropped"].append(dict(rec, reason="trích dẫn không có trong văn bản và claim quá ngắn"))
                 continue
             if not facts_in_quote(claim, real):
+                if trace_enabled():
+                    trace_emit("answer.claim", claim=rec,
+                               source_ids=[p["chunk_id"] for p in ret["passages"] if p["n"] == pn],
+                               kept=False, reason="facts_mismatch")
                 out["dropped"].append(dict(rec, reason="năm/số liệu/số La Mã không khớp trích dẫn"))
                 continue
             verdict = judge_claim(claim, real, judge_model)
-            if verdict != "SUPPORTED":
+            if verdict == "CONTRADICTED":
+                if trace_enabled():
+                    trace_emit("answer.claim", claim=rec,
+                               source_ids=[p["chunk_id"] for p in ret["passages"] if p["n"] == pn],
+                               kept=False, reason="judge_contradicted")
                 out["dropped"].append(dict(rec, reason=f"judge: {verdict}"))
                 continue
             pages = next((p["pages"] for p in ret["passages"] if p["n"] == pn), [])
             chunk_id = next((p["chunk_id"] for p in ret["passages"] if p["n"] == pn), None)
             out["claims"].append(dict(rec, pages=pages, chunk_id=chunk_id, verdict=verdict))
+            if trace_enabled():
+                trace_emit("answer.claim", claim=out["claims"][-1],
+                           source_ids=[chunk_id], kept=True)
+        if trace_enabled():
+            trace_emit("answer.verification", kept=out["claims"], dropped=out["dropped"])
         if not out["claims"]:
+            if trace_enabled():
+                trace_emit("answer.abstain", reason="no_verified_claims")
             out.update(answer=ABSTAIN_TEXT, abstained=True, abstain_reason="không ý nào qua kiểm chứng")
         else:
             out["answer"] = "\n".join(

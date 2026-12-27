@@ -1,0 +1,686 @@
+{
+  "schema_version": "ie-gold-v1",
+  "title": "Independent entity-relation gold set",
+  "source": "GiaotrinhTTHCM_clean.pdf",
+  "independence_rule": "Annotations were written from source chunk text only; system extraction outputs were not used.",
+  "annotation_policy": {
+    "entity_match": "Exact mention string in the source chunk; aliases are not merged in v1.",
+    "relation_match": "Head, relation label, and tail must match; evidence must be a direct substring or sentence-level support.",
+    "relation_labels": "Human-readable labels are preserved; taxonomy mapping is a separate evaluation step.",
+    "scope": "This is a stratified pilot set, not a complete annotation of all 524 chunks."
+  },
+  "stats": {
+    "annotated_chunks": 12,
+    "entities": 76,
+    "relations": 33
+  },
+  "records": [
+    {
+      "chunk_id": "GiaotrinhTTHCM_clean.pdf_chunk_3",
+      "doc_name": "GiaotrinhTTHCM_clean.pdf",
+      "pages": [
+        12,
+        13
+      ],
+      "text": "Cụ thể: Một là, đã nêu rõ bản chất khoa học và cách mạng cũng như nội dung cơ bản của tư tưởng Hồ Chí Minh. Đó là hệ thống quan điểm toàn diện và sâu sắc về những vấn đề cơ bản của cách mạng Việt Nam, từ đó phản ánh những vấn đề có tính quy luật của cách mạng Việt Nam. Tư tường Hồ Chí Minh là hệ thông quan điểm toàn diện và sâu sắc về mục tiêu xây dựng một nước Việt Nam hòa bình, thống nhất, độc lập, dân chủ và giàu mạnh, góp phần xứng đáng vào sự nghiệp cách mạng thế giới. Để đạt mục tiêu đó, con đường phát triển của dân tộc Việt Nam là độc lập dân tộc gắn liền với chủ nghĩa xã hội.",
+      "annotation_source": "independent_manual_annotation",
+      "entities": [
+        {
+          "mention": "tư tưởng Hồ Chí Minh",
+          "type": "Khái niệm"
+        },
+        {
+          "mention": "cách mạng Việt Nam",
+          "type": "Khái niệm"
+        },
+        {
+          "mention": "Việt Nam",
+          "type": "Địa danh"
+        },
+        {
+          "mention": "độc lập dân tộc",
+          "type": "Khái niệm"
+        },
+        {
+          "mention": "chủ nghĩa xã hội",
+          "type": "Khái niệm"
+        }
+      ],
+      "relations": [
+        {
+          "head": "độc lập dân tộc",
+          "relation": "gắn liền với",
+          "tail": "chủ nghĩa xã hội",
+          "evidence": "con đường phát triển của dân tộc Việt Nam là độc lập dân tộc gắn liền với chủ nghĩa xã hội"
+        },
+        {
+          "head": "tư tưởng Hồ Chí Minh",
+          "relation": "giải quyết vấn đề",
+          "tail": "cách mạng Việt Nam",
+          "evidence": "hệ thống quan điểm toàn diện và sâu sắc về những vấn đề cơ bản của cách mạng Việt Nam"
+        }
+      ]
+    },
+    {
+      "chunk_id": "GiaotrinhTTHCM_clean.pdf_chunk_4",
+      "doc_name": "GiaotrinhTTHCM_clean.pdf",
+      "pages": [
+        13
+      ],
+      "text": "Để đạt mục tiêu đó, con đường phát triển của dân tộc Việt Nam là độc lập dân tộc gắn liền với chủ nghĩa xã hội. Mục tiêu và con đường này đúng theo lý luận Mác ­ Lênin; khẳng định vai trò lãnh đạo của Đảng Cộng sản Việt Nam và sự quản lý của Nhà nước cách mạng; xác định lực lượng cách mạng là toàn thể nhân dân Việt Nam yêu nước, xây dựng con người Việt Nam có năng lực và phẩm chất đạo đức cách mạng; kết hợp sức mạnh dân tộc với sức mạnh của thòi đại trên cơ sở quan hệ quốc tế hòa bình, hợp tác, hữu nghị cùng phát triển; với phương pháp cách mạng phù hợp... Hai là, đã nêu lên cơ sở hình thành tư tưởng Hồ Chí Minh là chủ nghĩa Mác ­ Lênin ­ giá trị cơ bản nhất trong quá trình hình thành và phát triển của tư tưởng Hồ Chí Minh; đồng thời tư tưởng Hồ Chí Minh còn bắt nguồn từ việc Hồ Chí Minh tiếp thu các giá trị truyền thống tốt đẹp của dân tộc và tinh hoa văn hóa nhân loại.",
+      "annotation_source": "independent_manual_annotation",
+      "entities": [
+        {
+          "mention": "độc lập dân tộc",
+          "type": "Khái niệm"
+        },
+        {
+          "mention": "chủ nghĩa xã hội",
+          "type": "Khái niệm"
+        },
+        {
+          "mention": "Đảng Cộng sản Việt Nam",
+          "type": "Tổ chức"
+        },
+        {
+          "mention": "Nhà nước cách mạng",
+          "type": "Tổ chức"
+        },
+        {
+          "mention": "nhân dân Việt Nam",
+          "type": "Nhóm người"
+        },
+        {
+          "mention": "chủ nghĩa Mác - Lênin",
+          "type": "Khái niệm"
+        },
+        {
+          "mention": "Hồ Chí Minh",
+          "type": "Nhân vật"
+        }
+      ],
+      "relations": [
+        {
+          "head": "độc lập dân tộc",
+          "relation": "gắn liền với",
+          "tail": "chủ nghĩa xã hội",
+          "evidence": "con đường phát triển của dân tộc Việt Nam là độc lập dân tộc gắn liền với chủ nghĩa xã hội"
+        },
+        {
+          "head": "Đảng Cộng sản Việt Nam",
+          "relation": "lãnh đạo",
+          "tail": "cách mạng Việt Nam",
+          "evidence": "khẳng định vai trò lãnh đạo của Đảng Cộng sản Việt Nam"
+        },
+        {
+          "head": "tư tưởng Hồ Chí Minh",
+          "relation": "bắt nguồn từ",
+          "tail": "chủ nghĩa Mác - Lênin",
+          "evidence": "tư tưởng Hồ Chí Minh còn bắt nguồn từ việc Hồ Chí Minh tiếp thu các giá trị truyền thống tốt đẹp của dân tộc và tinh hoa văn hóa nhân loại"
+        }
+      ]
+    },
+    {
+      "chunk_id": "GiaotrinhTTHCM_clean.pdf_chunk_62",
+      "doc_name": "GiaotrinhTTHCM_clean.pdf",
+      "pages": [
+        38,
+        39
+      ],
+      "text": "Đó là động lực, sức mạnh giúp cho dân tộc Việt Nam tồn tại và vượt qua mọi khó khăn trong quá trình dựng nước và giữ nước mà phát triển. Chính chủ nghĩa yêu nước là nền tảng tư tưởng, điểm xuất phát và động lực thúc đẩy Hồ Chí Minh ra đi tìm đường cứu nước, và tìm thấy ở chủ nghĩa Mác ­ Lênin con đường cứu nước, cứu dân. Hồ Chí Minh đã chú ý kế thừa, phát triển tinh thần đấu tranh anh dũng, bất khuất vì độc lập, tự do của Tổ quốc, nhằm bảo vệ chủ quyền quốc gia và sự toàn vẹn lãnh thổ của chủ nghĩa yêu nước Việt Nam. Trong Tuyên ngôn độc lập, Hồ Chí Minh đã trịnh trọng tuyên bô với thế giới: “Nước Việt Nam có quyền hưởng tự do và độc lập, và sự thực đã thành một nước tự do và độc lập. Toàn thể dân Việt Nam quyết đem tất cả tinh thần và lực lượng, tính mệnh và của cải để giữ vững quyền tự do và độc lập ấy”.",
+      "annotation_source": "independent_manual_annotation",
+      "entities": [
+        {
+          "mention": "chủ nghĩa yêu nước",
+          "type": "Khái niệm"
+        },
+        {
+          "mention": "dân tộc Việt Nam",
+          "type": "Nhóm người"
+        },
+        {
+          "mention": "Hồ Chí Minh",
+          "type": "Nhân vật"
+        },
+        {
+          "mention": "chủ nghĩa Mác - Lênin",
+          "type": "Khái niệm"
+        },
+        {
+          "mention": "Tuyên ngôn độc lập",
+          "type": "Tác phẩm"
+        },
+        {
+          "mention": "Nước Việt Nam",
+          "type": "Địa danh"
+        }
+      ],
+      "relations": [
+        {
+          "head": "chủ nghĩa yêu nước",
+          "relation": "thúc đẩy",
+          "tail": "Hồ Chí Minh",
+          "evidence": "Chính chủ nghĩa yêu nước là nền tảng tư tưởng, điểm xuất phát và động lực thúc đẩy Hồ Chí Minh ra đi tìm đường cứu nước"
+        },
+        {
+          "head": "Hồ Chí Minh",
+          "relation": "tìm thấy con đường cứu nước ở",
+          "tail": "chủ nghĩa Mác - Lênin",
+          "evidence": "tìm thấy ở chủ nghĩa Mác ­ Lênin con đường cứu nước, cứu dân"
+        },
+        {
+          "head": "Hồ Chí Minh",
+          "relation": "viết",
+          "tail": "Tuyên ngôn độc lập",
+          "evidence": "Trong Tuyên ngôn độc lập, Hồ Chí Minh đã trịnh trọng tuyên bô với thế giới"
+        }
+      ]
+    },
+    {
+      "chunk_id": "GiaotrinhTTHCM_clean.pdf_chunk_146",
+      "doc_name": "GiaotrinhTTHCM_clean.pdf",
+      "pages": [
+        78,
+        79
+      ],
+      "text": "Theo Hồ Chí Minh, độc lập dân tộc phải là độc lập thật sự, hoàn toàn và triệt để trên tất cả các lĩnh vực. Người nhấn mạnh: độc lập mà người dân không có quyền tự quyết về ngoại giao, không có quân đội riêng, không có nền tài chính riêng..., thì độc lập đó chẳng có ý nghĩa gì2. Trên tinh thần đó và trong hoàn cảnh đất nước ta sau Cách mạng Tháng Tám còn gặp nhiều khó khăn, nhất là nạn thù trong giặc ngoài, để bảo vệ nền độc lập thật sự mới giành được, Người đã cùng Chính phủ Việt Nam Dân chủ Cộng hòa sử dụng nhiều biện pháp, trong đó có biện pháp ngoại giao, để bảo đảm nền độc lập thật sự của đất nước. d) Độc lập dân tộc gắn liền với thống nhất và toàn vẹn lãnh thổ Trong lịch sử, dân tộc ta luôn đứng trước âm mưu xâm lược và chia cắt đất nước của kẻ thù. Thực dân Pháp khi xâm lược đã chia đất nước ta ra ba kỳ, mỗi kỳ có chê độ cai trị riêng.",
+      "annotation_source": "independent_manual_annotation",
+      "entities": [
+        {
+          "mention": "Hồ Chí Minh",
+          "type": "Nhân vật"
+        },
+        {
+          "mention": "độc lập dân tộc",
+          "type": "Khái niệm"
+        },
+        {
+          "mention": "Cách mạng Tháng Tám",
+          "type": "Sự kiện"
+        },
+        {
+          "mention": "Chính phủ Việt Nam Dân chủ Cộng hòa",
+          "type": "Tổ chức"
+        },
+        {
+          "mention": "Việt Nam Dân chủ Cộng hòa",
+          "type": "Địa danh"
+        }
+      ],
+      "relations": [
+        {
+          "head": "Hồ Chí Minh",
+          "relation": "bảo vệ",
+          "tail": "độc lập dân tộc",
+          "evidence": "để bảo vệ nền độc lập thật sự mới giành được, Người đã cùng Chính phủ Việt Nam Dân chủ Cộng hòa sử dụng nhiều biện pháp"
+        },
+        {
+          "head": "Hồ Chí Minh",
+          "relation": "lãnh đạo",
+          "tail": "Chính phủ Việt Nam Dân chủ Cộng hòa",
+          "evidence": "Người đã cùng Chính phủ Việt Nam Dân chủ Cộng hòa sử dụng nhiều biện pháp"
+        }
+      ]
+    },
+    {
+      "chunk_id": "GiaotrinhTTHCM_clean.pdf_chunk_148",
+      "doc_name": "GiaotrinhTTHCM_clean.pdf",
+      "pages": [
+        79,
+        80
+      ],
+      "text": "Tháng 2/1958, Người khẳng định: “Nước Việt Nam là một, dân tộc Việt Nam là một”. Trong Di chúc, Người cũng đã thể hiện niềm tin tuyệt đối vào sự thắng lợi của cách mạng, vào sự thống nhất nước nhà: “Dù khó khăn gian khổ đến mấy, nhân dân ta nhất định sẽ hoàn toàn thắng lợi. Đế quốc Mỹ nhất định phải cút khỏi nước ta. Tổ quốc ta nhất định sẽ thống nhất. Đồng bào Nam, Bắc nhất định sẽ sum họp một nhà”. Có thể khẳng định rằng, tư tưỡng độc lập dân tộc gắn liền với thống nhất Tổ quốc, toàn vẹn lãnh thổ là tư tưởng xuyên suốt trong cuộc đời hoạt động cách mạng của Hồ Chí Minh. 2. về cách mạng giải phóng dân tộc a) Cách mạng giải phóng dân tộc muôn thắng lợi phải đi theo con đường cách mạng vô sản Từ khi thực dân Pháp tiến hành xâm lược và đặt ách thống trị nước ta, vấn đề sống còn của dân tộc được đặt ra là phải đấu tranh để giải phóng dân tộc khỏi ách thực dân, đế quốc.",
+      "annotation_source": "independent_manual_annotation",
+      "entities": [
+        {
+          "mention": "Hồ Chí Minh",
+          "type": "Nhân vật"
+        },
+        {
+          "mention": "Việt Nam",
+          "type": "Địa danh"
+        },
+        {
+          "mention": "độc lập dân tộc",
+          "type": "Khái niệm"
+        },
+        {
+          "mention": "chủ nghĩa xã hội",
+          "type": "Khái niệm"
+        },
+        {
+          "mention": "thống nhất và toàn vẹn lãnh thổ",
+          "type": "Khái niệm"
+        },
+        {
+          "mention": "cách mạng giải phóng dân tộc",
+          "type": "Khái niệm"
+        },
+        {
+          "mention": "cách mạng vô sản",
+          "type": "Khái niệm"
+        },
+        {
+          "mention": "thực dân Pháp",
+          "type": "Tổ chức"
+        }
+      ],
+      "relations": [
+        {
+          "head": "độc lập dân tộc",
+          "relation": "gắn liền với",
+          "tail": "thống nhất và toàn vẹn lãnh thổ",
+          "evidence": "độc lập dân tộc gắn liền với thống nhất Tổ quốc, toàn vẹn lãnh thổ"
+        },
+        {
+          "head": "cách mạng giải phóng dân tộc",
+          "relation": "đi theo",
+          "tail": "cách mạng vô sản",
+          "evidence": "Cách mạng giải phóng dân tộc muôn thắng lợi phải đi theo con đường cách mạng vô sản"
+        },
+        {
+          "head": "thực dân Pháp",
+          "relation": "xâm lược",
+          "tail": "Việt Nam",
+          "evidence": "Từ khi thực dân Pháp tiến hành xâm lược và đặt ách thống trị nước ta"
+        }
+      ]
+    },
+    {
+      "chunk_id": "GiaotrinhTTHCM_clean.pdf_chunk_153",
+      "doc_name": "GiaotrinhTTHCM_clean.pdf",
+      "pages": [
+        82
+      ],
+      "text": "Mác và Ph. Ăngghen, con đường cách mạng vô sản ở châu Âu là đi từ giải phóng giai cấp ­ giải phóng dân tộc ­ giải phóng xã hội ­ giải phóng con người. Còn theo Hồ Chí Minh, ở Việt Nam và các nước thuộc địa do hoàn cảnh lịch sử ­ chính trị khác với châu Âu nên phải là: giải phóng dân tộc ­ giải phóng xã hội ­ giải phóng giai cấp ­ giải phóng con người. Độc lập dân tộc gắn liền với chủ nghĩa xã hội. Trong Chánh cương vắn tắt của Đảng năm 1930, Hồ Chí Minh đã khẳng định phương hướng chiến lược cách mạng Việt Nam: làm tư sản dân quyền cách mạng và thổ địa cách mạng để đi tới xã hội cộng sản. Phương hướng này vừa phù hợp với xu thế phát triển của thòi đại vừa hướng tối giải quyết một cách triệt để những yêu cầu khách quan, cụ thể mà cách mạng Việt Nam dặt ra vào cuối thế kỷ XIX ­ đầu thế kỷ XX.",
+      "annotation_source": "independent_manual_annotation",
+      "entities": [
+        {
+          "mention": "Mác",
+          "type": "Nhân vật"
+        },
+        {
+          "mention": "Ph. Ăngghen",
+          "type": "Nhân vật"
+        },
+        {
+          "mention": "Hồ Chí Minh",
+          "type": "Nhân vật"
+        },
+        {
+          "mention": "cách mạng Việt Nam",
+          "type": "Khái niệm"
+        },
+        {
+          "mention": "độc lập dân tộc",
+          "type": "Khái niệm"
+        },
+        {
+          "mention": "chủ nghĩa xã hội",
+          "type": "Khái niệm"
+        },
+        {
+          "mention": "Chánh cương vắn tắt của Đảng",
+          "type": "Tác phẩm"
+        },
+        {
+          "mention": "Đảng",
+          "type": "Tổ chức"
+        }
+      ],
+      "relations": [
+        {
+          "head": "độc lập dân tộc",
+          "relation": "gắn liền với",
+          "tail": "chủ nghĩa xã hội",
+          "evidence": "Độc lập dân tộc gắn liền với chủ nghĩa xã hội"
+        },
+        {
+          "head": "Hồ Chí Minh",
+          "relation": "khẳng định phương hướng",
+          "tail": "cách mạng Việt Nam",
+          "evidence": "Trong Chánh cương vắn tắt của Đảng năm 1930, Hồ Chí Minh đã khẳng định phương hướng chiến lược cách mạng Việt Nam"
+        },
+        {
+          "head": "Hồ Chí Minh",
+          "relation": "viết",
+          "tail": "Chánh cương vắn tắt của Đảng",
+          "evidence": "Trong Chánh cương vắn tắt của Đảng năm 1930, Hồ Chí Minh đã khẳng định"
+        }
+      ]
+    },
+    {
+      "chunk_id": "GiaotrinhTTHCM_clean.pdf_chunk_222",
+      "doc_name": "GiaotrinhTTHCM_clean.pdf",
+      "pages": [
+        111,
+        112
+      ],
+      "text": "Hồ Chí Minh quan niệm, chủ nghĩa Mác ­ Lênin là khoa học về cách mạng của quần chúng bị áp bức và bóc lột; là khoa học về sự thắng lợi của chủ nghĩa xã hội ở tất cả các nước; khoa học về xây dựng chủ nghĩa cộng sản2 nên theo Người, cuộc cách mạng mà giai cấp công nhân thực hiện chỉ có thể đạt được thành tựu trên cơ sở trung thành sắt đá với những nguyên tắc của chủ nghĩa Mác ­ Lênin3. Chính vì vậy Người luôn nhắc nhở, khuyến khích, động viên mọi người phải không ngừng “học tập lập trường, quan điểm và phương pháp của chủ nghĩa Mác ­ Lênin”, phải “cụ thể hóa chủ nghĩa Mác ­ Lênin cho thích hợp với điều kiện hoàn cảnh từng lúc và từng nơi”. Thứ hai, phải giữ vững độc lập dân tộc. Tự do cho đồng bào, độc lập cho Tổ quốc là mục đích của Hồ Chí Minh khi ra đi tìm đường cứu nước.",
+      "annotation_source": "independent_manual_annotation",
+      "entities": [
+        {
+          "mention": "Hồ Chí Minh",
+          "type": "Nhân vật"
+        },
+        {
+          "mention": "chủ nghĩa Mác - Lênin",
+          "type": "Khái niệm"
+        },
+        {
+          "mention": "giai cấp công nhân",
+          "type": "Nhóm người"
+        },
+        {
+          "mention": "chủ nghĩa xã hội",
+          "type": "Khái niệm"
+        },
+        {
+          "mention": "chủ nghĩa cộng sản",
+          "type": "Khái niệm"
+        },
+        {
+          "mention": "độc lập dân tộc",
+          "type": "Khái niệm"
+        }
+      ],
+      "relations": [
+        {
+          "head": "Hồ Chí Minh",
+          "relation": "khuyến khích học tập",
+          "tail": "chủ nghĩa Mác - Lênin",
+          "evidence": "Người luôn nhắc nhở, khuyến khích, động viên mọi người phải không ngừng “học tập lập trường, quan điểm và phương pháp của chủ nghĩa Mác ­ Lênin”"
+        },
+        {
+          "head": "Hồ Chí Minh",
+          "relation": "theo đuổi",
+          "tail": "độc lập dân tộc",
+          "evidence": "Tự do cho đồng bào, độc lập cho Tổ quốc là mục đích của Hồ Chí Minh khi ra đi tìm đường cứu nước"
+        }
+      ]
+    },
+    {
+      "chunk_id": "GiaotrinhTTHCM_clean.pdf_chunk_223",
+      "doc_name": "GiaotrinhTTHCM_clean.pdf",
+      "pages": [
+        112
+      ],
+      "text": "Tự do cho đồng bào, độc lập cho Tổ quốc là mục đích của Hồ Chí Minh khi ra đi tìm đường cứu nước. Khi nước Việt Nam Dân chủ Cộng hòa ra đời, Người đã khẳng định: “Toàn thể dân Việt Nam quyết đem tất cả tinh thần và lực lượng, tính mệnh và của cải để giữ vững quyền tự do và độc lập ấy”. Ngay cả điều mong muốn cuối cùng của Người trong Di chúc cũng là đất nước “thông nhất, độc lập, dân chủ và giàu mạnh” vì trong tư tưởng của Người, đối với một dân tộc thì “Không có gì quý hơn độc lập, tự do”. Độc lập dân tộc là mục tiêu trước hết của mỗi dân tộc; còn đặt trong mối quan hệ với chủ nghĩa xã hội thì độc lập dân tộc là điều kiện tiên quyết để thực hiện chủ nghĩa xã hội và chủ nghĩa xã hội là cơ sở bảo đảm vững chắc cho độc lập dân tộc trường tồn với đầy đủ ý nghĩa chân chính của nó. Thứ ba, phải đoàn kết, học tập kinh nghiệm của cắc nước anh em.",
+      "annotation_source": "independent_manual_annotation",
+      "entities": [
+        {
+          "mention": "Hồ Chí Minh",
+          "type": "Nhân vật"
+        },
+        {
+          "mention": "Việt Nam Dân chủ Cộng hòa",
+          "type": "Tổ chức"
+        },
+        {
+          "mention": "độc lập dân tộc",
+          "type": "Khái niệm"
+        },
+        {
+          "mention": "chủ nghĩa xã hội",
+          "type": "Khái niệm"
+        },
+        {
+          "mention": "Di chúc",
+          "type": "Tác phẩm"
+        },
+        {
+          "mention": "Việt Nam",
+          "type": "Địa danh"
+        }
+      ],
+      "relations": [
+        {
+          "head": "độc lập dân tộc",
+          "relation": "là điều kiện tiên quyết của",
+          "tail": "chủ nghĩa xã hội",
+          "evidence": "độc lập dân tộc là điều kiện tiên quyết để thực hiện chủ nghĩa xã hội"
+        },
+        {
+          "head": "chủ nghĩa xã hội",
+          "relation": "bảo đảm",
+          "tail": "độc lập dân tộc",
+          "evidence": "chủ nghĩa xã hội là cơ sở bảo đảm vững chắc cho độc lập dân tộc trường tồn"
+        },
+        {
+          "head": "Hồ Chí Minh",
+          "relation": "viết",
+          "tail": "Di chúc",
+          "evidence": "Ngay cả điều mong muốn cuối cùng của Người trong Di chúc"
+        }
+      ]
+    },
+    {
+      "chunk_id": "GiaotrinhTTHCM_clean.pdf_chunk_302",
+      "doc_name": "GiaotrinhTTHCM_clean.pdf",
+      "pages": [
+        152,
+        153
+      ],
+      "text": "đều có quyền bỏ phiếu bầu những đại biểu của mình tham gia Quốc hội. Ngày 2/3/1946, Quốc hội khoá I nước Việt Nam Dân chủ Cộng hoà đã họp phiên đầu tiên, lập ra các tổ chúc, bộ máy và các chức vụ chính thức của Nhà nước. Hồ Chí Minh được bầu làm Chủ tịch Chính phủ liên hiệp đầu tiên. Đây chính là Chính phủ có đầy đủ tư cách pháp lý để giải quyết một cách có hiệu quả những vấn đề đôi nội và đối ngoại ở nước ta. b) Nhà miổc thượng tôn pháp luật Trong tư tưởng Hồ Chí Minh, Nhà nước quản lý bằng bộ máy và bằng nhiều biện pháp khác nhau, nhưng quan trọng nhất là quản lý bằng Hiến pháp và bằng pháp luật nói chung. Muốn vậy, trước hết, cần ỉàm tốt công tác lập phấp. Hồ Chí Minh luôn chú trọng xây dựng hệ thống luật pháp dân chủ, hiện đại.",
+      "annotation_source": "independent_manual_annotation",
+      "entities": [
+        {
+          "mention": "Quốc hội khoá I",
+          "type": "Tổ chức"
+        },
+        {
+          "mention": "Việt Nam Dân chủ Cộng hòa",
+          "type": "Tổ chức"
+        },
+        {
+          "mention": "Hồ Chí Minh",
+          "type": "Nhân vật"
+        },
+        {
+          "mention": "Chính phủ liên hiệp đầu tiên",
+          "type": "Tổ chức"
+        },
+        {
+          "mention": "Hiến pháp",
+          "type": "Khái niệm"
+        },
+        {
+          "mention": "pháp luật",
+          "type": "Khái niệm"
+        }
+      ],
+      "relations": [
+        {
+          "head": "Quốc hội khoá I",
+          "relation": "họp",
+          "tail": "Việt Nam Dân chủ Cộng hòa",
+          "evidence": "Ngày 2/3/1946, Quốc hội khoá I nước Việt Nam Dân chủ Cộng Hoà đã họp phiên đầu tiên"
+        },
+        {
+          "head": "Hồ Chí Minh",
+          "relation": "được bầu làm",
+          "tail": "Chính phủ liên hiệp đầu tiên",
+          "evidence": "Hồ Chí Minh được bầu làm Chủ tịch Chính phủ liên hiệp đầu tiên"
+        },
+        {
+          "head": "Nhà nước",
+          "relation": "quản lý bằng",
+          "tail": "Hiến pháp",
+          "evidence": "Nhà nước quản lý bằng bộ máy và bằng nhiều biện pháp khác nhau, nhưng quan trọng nhất là quản lý bằng Hiến pháp và bằng pháp luật nói chung"
+        }
+      ]
+    },
+    {
+      "chunk_id": "GiaotrinhTTHCM_clean.pdf_chunk_441",
+      "doc_name": "GiaotrinhTTHCM_clean.pdf",
+      "pages": [
+        218,
+        219
+      ],
+      "text": "Người cách mạng phải có đạo đức, không có đạo đức thì dù tài giỏi mấy cũng không lãnh đạo được nhân dân. Vì muốn giải phóng cho dân tộc, giải phóng cho loài người là một công việc to tát, mà tự mình không có đạo đức, không có căn bản, tự mình đã hủ hóa, xấu xa thì còn làm nổi việc gì?”. Trong tác phẩm Đạo đức cách mạng (1958), Hồ Chí Minh viết: “Làm cách mạng để cải tạo xã hội cũ thành xã hội mới là một sự nghiệp rất vẻ vang, nhưng nó cũng là một nhiệm vụ rất nặng nề, một cuộc đấu tranh rất phức tạp, lâu dài, gian khổ. Sức có mạnh mối gánh được nặng và đi được xa. Người cách mạng phải có đạo đức cách mạng làm nền tảng, mới hoàn thành được nhiệm vụ cách mạng vẻ vang”. Người chỉ rõ cán bộ, đảng viên muốn cho dân tin, dân phục, thì cần nhớ rằng: “Trước mặt quần chúng, không phải ta cứ viết lên trán chũ “cộng sản” mà ta được họ yêu mến. Quần chúng chỉ quý mến những người có tư cách, đạo đức”.",
+      "annotation_source": "independent_manual_annotation",
+      "entities": [
+        {
+          "mention": "Hồ Chí Minh",
+          "type": "Nhân vật"
+        },
+        {
+          "mention": "người cách mạng",
+          "type": "Nhóm người"
+        },
+        {
+          "mention": "đạo đức cách mạng",
+          "type": "Khái niệm"
+        },
+        {
+          "mention": "nhân dân",
+          "type": "Nhóm người"
+        },
+        {
+          "mention": "cán bộ",
+          "type": "Nhóm người"
+        },
+        {
+          "mention": "đảng viên",
+          "type": "Nhóm người"
+        },
+        {
+          "mention": "Đạo đức cách mạng",
+          "type": "Tác phẩm"
+        }
+      ],
+      "relations": [
+        {
+          "head": "người cách mạng",
+          "relation": "cần có",
+          "tail": "đạo đức cách mạng",
+          "evidence": "Người cách mạng phải có đạo đức cách mạng làm nền tảng"
+        },
+        {
+          "head": "đạo đức cách mạng",
+          "relation": "làm nền tảng cho",
+          "tail": "nhiệm vụ cách mạng",
+          "evidence": "Người cách mạng phải có đạo đức cách mạng làm nền tảng, mới hoàn thành được nhiệm vụ cách mạng vẻ vang"
+        },
+        {
+          "head": "Hồ Chí Minh",
+          "relation": "viết",
+          "tail": "Đạo đức cách mạng",
+          "evidence": "Trong tác phẩm Đạo đức cách mạng (1958), Hồ Chí Minh viết"
+        }
+      ]
+    },
+    {
+      "chunk_id": "GiaotrinhTTHCM_clean.pdf_chunk_447",
+      "doc_name": "GiaotrinhTTHCM_clean.pdf",
+      "pages": [
+        222,
+        223
+      ],
+      "text": "Trong đó, đức là gốc, là trước hết; tài là cực kỳ quan trọng, không có tài thì không xây dựng, phát triển được đất nước. Đức bao gồm nếp ăn ở, sinh hoạt hằng ngày, trước hết là với gia đình, anh em, bạn bè, rộng ra là với quốc gia, dân tộc; học để làm việc, làm người, làm cán bộ. 2. Quan điểm của Hồ Chí Minh vể những chuẩn mực đạo đức cách mạng a) Trung với nước, hiếu với dân Trung với nước, hiếu với dân là phẩm chất đạo đức bao trùm quan trọng nhất và chi phôi các phẩm chất khác. Trung và hiếu là những khái niệm đạo đức cũ đã có từ lâu trong tư tưởng đạo đức truyền thống Việt Nam và phương Đông, phản ánh mối quan hệ lớn nhất và cũng là phẩm chất bao trùm nhất: “Trung với vua, hiếu với cha mẹ”. Phẩm chất này được Hồ Chí Minh sử dụng với những nội dung mới, rộng lớn: “Trung với nước, hiếu với dân”, đã tạo nên một cuộc cách mậng sâu sắc trong lĩnh vực đạo đức.",
+      "annotation_source": "independent_manual_annotation",
+      "entities": [
+        {
+          "mention": "Hồ Chí Minh",
+          "type": "Nhân vật"
+        },
+        {
+          "mention": "đức",
+          "type": "Khái niệm"
+        },
+        {
+          "mention": "tài",
+          "type": "Khái niệm"
+        },
+        {
+          "mention": "đạo đức cách mạng",
+          "type": "Khái niệm"
+        },
+        {
+          "mention": "Trung với nước, hiếu với dân",
+          "type": "Quan điểm"
+        },
+        {
+          "mention": "Việt Nam",
+          "type": "Địa danh"
+        },
+        {
+          "mention": "phương Đông",
+          "type": "Địa danh"
+        }
+      ],
+      "relations": [
+        {
+          "head": "đức",
+          "relation": "quan trọng hơn",
+          "tail": "tài",
+          "evidence": "Trong đó, đức là gốc, là trước hết; tài là cực kỳ quan trọng"
+        },
+        {
+          "head": "Trung với nước, hiếu với dân",
+          "relation": "là phẩm chất của",
+          "tail": "đạo đức cách mạng",
+          "evidence": "Trung với nước, hiếu với dân là phẩm chất đạo đức bao trùm quan trọng nhất"
+        },
+        {
+          "head": "Hồ Chí Minh",
+          "relation": "phát triển",
+          "tail": "Trung với nước, hiếu với dân",
+          "evidence": "Phẩm chất này được Hồ Chí Minh sử dụng với những nội dung mới, rộng lớn"
+        }
+      ]
+    },
+    {
+      "chunk_id": "GiaotrinhTTHCM_clean.pdf_chunk_467",
+      "doc_name": "GiaotrinhTTHCM_clean.pdf",
+      "pages": [
+        234,
+        235
+      ],
+      "text": "Hồ Chí Minh đã viết: “Nói chung thì các dân tộc phương Đông đều giàu tình cảm, và đối với họ một tấm gương sống còn có giá trị hơn một trăm bài diễn văn tuyên truyền”. Với ý nghĩa đó, Hồ Chí Minh đã đào tạo các thế hệ cán bộ cách mạng Việt Nam không chỉ bằng lý luận cách mạng tiền phong mà còn bằng chính tấm gương đạo đức cao cả của mình. Theo Hồ Chí Minh, hơn bất cứ một lĩnh vực nào khác, trong việc xây dựng một nền đạo đức mới, đạo đức cách mạng phải đặc biệt chú trọng “đạo làm gương”. Đối với cán bộ, đảng viên, Người nêu luận điểm quan trọng: “Trước mặt quần chúng, không phải ta cứ viết lên trán chữ “cộng sản” mà ta được họ yêu mến. Quần chúng chỉ quý mến những người có tư cách, đạo đức. Muốn hướng dẫn nhân dân, mình phải làm mực thước cho người ta bắt chước”.",
+      "annotation_source": "independent_manual_annotation",
+      "entities": [
+        {
+          "mention": "Hồ Chí Minh",
+          "type": "Nhân vật"
+        },
+        {
+          "mention": "các dân tộc phương Đông",
+          "type": "Nhóm người"
+        },
+        {
+          "mention": "cán bộ cách mạng Việt Nam",
+          "type": "Nhóm người"
+        },
+        {
+          "mention": "đạo đức cách mạng",
+          "type": "Khái niệm"
+        },
+        {
+          "mention": "quần chúng",
+          "type": "Nhóm người"
+        }
+      ],
+      "relations": [
+        {
+          "head": "Hồ Chí Minh",
+          "relation": "đào tạo",
+          "tail": "cán bộ cách mạng Việt Nam",
+          "evidence": "Hồ Chí Minh đã đào tạo các thế hệ cán bộ cách mạng Việt Nam"
+        },
+        {
+          "head": "đạo đức cách mạng",
+          "relation": "chú trọng",
+          "tail": "đạo làm gương",
+          "evidence": "đạo đức cách mạng phải đặc biệt chú trọng “đạo làm gương”"
+        },
+        {
+          "head": "cán bộ cách mạng Việt Nam",
+          "relation": "làm gương cho",
+          "tail": "quần chúng",
+          "evidence": "Muốn hướng dẫn nhân dân, mình phải làm mực thước cho người ta bắt chước"
+        }
+      ]
+    }
+  ]
+}

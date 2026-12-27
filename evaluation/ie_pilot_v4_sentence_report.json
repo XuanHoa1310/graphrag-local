@@ -1,0 +1,86 @@
+{
+  "schema_version": "ie-pilot-eval-v1",
+  "pilot_file": "evaluation\\ie_pilot_v4_sentence.jsonl",
+  "gold_file": "evaluation\\ie_gold_v1.json",
+  "chunks": 12,
+  "status_counts": {
+    "empty": 2,
+    "ok": 10
+  },
+  "raw_triples": 53,
+  "retained_triples": 28,
+  "score": {
+    "mention_detection": {
+      "exact": {
+        "tp": 14,
+        "predicted": 56,
+        "gold": 76,
+        "precision": 0.25,
+        "recall": 0.18421052631578946,
+        "f1": 0.2121212121212121
+      },
+      "overlap": {
+        "tp": 30,
+        "predicted": 56,
+        "gold": 76,
+        "precision": 0.5357142857142857,
+        "recall": 0.39473684210526316,
+        "f1": 0.45454545454545453
+      },
+      "exact_matches": 14,
+      "overlap_only_matches": 16
+    },
+    "entity_typing_after_alignment": {
+      "tp": 13,
+      "predicted": 30,
+      "gold": 76,
+      "precision": 0.43333333333333335,
+      "recall": 0.17105263157894737,
+      "f1": 0.24528301886792456
+    },
+    "relation_after_entity_alignment": {
+      "strict_raw": {
+        "tp": 0,
+        "predicted": 28,
+        "gold": 33,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "strict_normalized": {
+        "tp": 0,
+        "predicted": 28,
+        "gold": 33,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "semantic_alias": {
+        "tp": 0,
+        "predicted": 28,
+        "gold": 33,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "taxonomy_compatible": {
+        "tp": 0,
+        "predicted": 28,
+        "gold": 33,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "reversed_direction": {
+        "count": 0,
+        "gold": 33
+      }
+    },
+    "system_entity_count": 56,
+    "system_relation_count": 28
+  },
+  "baseline_reference": {
+    "strict_raw_f1": 0.04,
+    "note": "baseline reference from ie_evaluation_report_v4.json; pilot is not an official replacement"
+  }
+}

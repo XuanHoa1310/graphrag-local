@@ -1,0 +1,178 @@
+[
+    {
+        "query_id": "Q1",
+        "question": "Nội dung cơ bản của tư tưởng Hồ Chí Minh về độc lập dân tộc gắn liền với chủ nghĩa xã hội là gì?",
+        "expected_route": "global",
+        "predicted_route": "global",
+        "routing_correct": true,
+        "extracted_entities": [
+            "Hồ Chí Minh"
+        ],
+        "matched_nodes": [
+            "Hồ Chí Minh"
+        ],
+        "ppr_top_nodes": [
+            [
+                "Hồ Chí Minh",
+                0.5114097787657171
+            ],
+            [
+                "Chủ nghĩa Mác - Lênin",
+                0.022635557365330072
+            ],
+            [
+                "Chủ nghĩa xã hội",
+                0.009953256531869764
+            ],
+            [
+                "Tư tưởng của Người",
+                0.006495311385161307
+            ],
+            [
+                "đường lôi",
+                0.006410274458351003
+            ]
+        ],
+        "nodes_found_count": 5,
+        "retrieved_chunks": [
+            "Ban Chấp hành Trung ương Đảng tôn vinh Hồ Chí Minh là “Anh hùng dân tộc vĩ đại”.",
+            "Ngày 2/9/1969, Chủ tịch Hồ Chí Minh qua đòi, trong Điếu văn của Ban Chấp hành Trung ương Đảng có đoạn nêu rõ: “Dân tộc ta, nhân dân ta, non sông đất nước ta đã sinh ra HỒ CHỦ TỊCH, người anh hùng dân tộc vĩ đại, và chính Người đã làm rạng rỡ dân tộc ta, nhân dân ta và non sông đất nước ta”.",
+            "Đại hội đại biểu toàn quốíc lần thứ IV của Đảng (tháng 12/1976) đánh giá: “Thắng lợi to lớn của sự nghiệp chống Mỹ, cứu nước cũng như những trang sử chói lọi của cách mạng Việt Nam ngót nửa thế kỷ nay mãi mãi gắn liền với tên tuổi của Chủ tịch Hồ Chí Minh, người sáng lập và rèn luyện Đảng ta, người khai sinh nền Cộng hoà Dân chủ Việt Nam, người vun trồng khối đại đoàn kết dân tộc và xây dựng lực lượng vũ trang cách mạng, vị lãnh tụ thiên tài của giai cấp công nhân và nhân dân ta, người anh hùng dân tộc vĩ đại, người chiến sĩ lỗi lạc của phong trào cộng sản và công nhận quốc tể ’2.",
+            "Hồ Chí Minh để lại những bài viết, hài nói đã được tập hợp thành bộ sách toàn tập1.",
+            "Tuy nhiên, di sản tinh thần quý báu của Hồ Chí Minh để lại cho dân tộc Việt Nam không chỉ là những tác phẩm, mà còn ở toàn bộ cuộc đời hoạt động của Người, những vấn đề phản ánh qua cuộc sống hằng ngày của Người.",
+            "Thực tiễn chỉ đạo của Hồ Chí Minh đối với cách mạng Việt Nam là một bộ phận vô cùng quan trọng làm nên hệ thống quan điểm toàn diện và sâu sắc của tư tưởng Hồ Chí Minh.",
+            "Hồ Chí Minh đã chú ý kế thừa, phát triển tinh thần đấu tranh anh dũng, bất khuất vì độc lập, tự do của Tổ quốc, nhằm bảo vệ chủ quyền quốc gia và sự toàn vẹn lãnh thổ của chủ nghĩa yêu nước Việt Nam.",
+            "Đối với Lão giáo (hoặc Đạo giáo), Hồ Chí Minh chú ý kế thừa, phát triển tư tưởng của Lão Tử, khuyên con người nên sống gắn bó với thiên nhiên, hòa đồng với thiên nhiên, hơn nữa phải biết bảo vệ môi trường sống.",
+            "Đại hội VII của Đảng khẳng định: “Đảng lấy chủ nghĩa Mác ­ Lênin và tư tưởng Hồ Chí Minh làm nền tảng tư tưởng, kim chỉ nam cho hành động”. Đại hội cũng nêu rõ: “Tư tưởng Hồ Chí Minh chính là kết quả sự vận dụng sáng tạo chủ nghĩa Mác ­ Lênin trong điều kiện cụ thể của nước ta và trong thực tế tư tưởng Hồ Chí Minh đã trở thành một tài sản tinh thần quý báu của Đảng ta và của cả dân tộc”.",
+            "Vận dụng và phát triển sáng tạo chủ nghĩa Mác ­ Lênin, Hồ Chí Minh đã giải quyết được cuộc khủng hoảng đường lối cứu nước và người lãnh đạo cách mạng ở Việt Nam cuối thế kỷ XIX ­ đầu thế kỷ XX.",
+            "Trên cơ sở lập trường, quan điểm và phương pháp của chủ nghĩa Mác ­ Lênin, Hồ Chí Minh đã triệt để kế thừa, đổi mới, phát triển những giá trị truyền thống tốt đẹp của dân tộc Việt Nam, tinh hoa văn hóa nhân loại kết hợp với thực tiễn cách mạng trong nước và thế giới hình thành nên một hệ thống các quan điểm cơ bản, toàn diện về cách mạng Việt Nam.",
+            "Tại Đại hội đại biểu toàn quốc lần thứ XII, tổng kết 86 năm hoạt động, Đảng Cộng sản Việt Nam khẳng định: “Chủ tịch Hồ Chí Minh vĩ đại, lãnh tụ thiên tài của Đảng và nhân dân ta, Người thầy vĩ đại của cách mạng Việt Nam, Người sáng lập, lãnh đạo và rèn luyện Đảng ta, Anh hùng giải phóng dân tộc, Danh nhân văn hóa thế giối, Người đã làm rạng r8 dân tộc ta, non sông đất nước ta, Người chiến sĩ cộng sản quốc tế mẫu mực, Người bạn thân thiết của các dân tộc đấu tranh vì hòa bình, độc lập dân tộc, dân chủ và tiến bộ xã hội trên toàn thế giới. Tư tưởng của Người, cùng với chủ nghĩa Mác ­ Lênin là nền tảng tư tưởng, kim chỉ nạm cho hành động của Đảng và cách mạng Việt Nam, là tài sản tinh thần vô cùng to lớn và quý giá của Đảng và dân tộc ta, mãi mãi soi đường cho sự nghiệp cách mạng của Đảng và nhân dân ta”.",
+            "Hồ Chí Minh quan niệm, chủ nghĩa Mác ­ Lênin là khoa học về cách mạng của quần chúng bị áp bức và bóc lột; là khoa học về sự thắng lợi của chủ nghĩa xã hội ở tất cả các nước; khoa học về xây dựng chủ nghĩa cộng sản2 nên theo Người, cuộc cách mạng mà giai cấp công nhân thực hiện chỉ có thể đạt được thành tựu trên cơ sở trung thành sắt đá với những nguyên tắc của chủ nghĩa Mác ­ Lênin3.",
+            "Hồ Chí Minh quan niệm, chủ nghĩa Mác ­ Lênin là khoa học về cách mạng của quần chúng bị áp bức và bóc lột; là khoa học về sự thắng lợi của chủ nghĩa xã hội ở tất cả các nước; khoa học về xây dựng chủ nghĩa cộng sản2 nên theo Người, cuộc cách mạng mà giai cấp công nhân thực hiện chỉ có thể đạt được thành tựu trên cơ sở trung thành sắt đá với những nguyên tắc của chủ nghĩa Mác ­ Lênin3. Chính vì vậy Người luôn nhắc nhở, khuyến khích, động viên mọi người phải không ngừng “học tập lập trường, quan điểm và phương pháp của chủ nghĩa Mác ­ Lênin”, phải “cụ thể hóa chủ nghĩa Mác ­ Lênin cho thích hợp với điều kiện hoàn cảnh từng lúc và từng nơi”.",
+            "Đối với Việt Nam, Hồ Chí Minh nhận định: Sự ra đời của Đảng Cộng sản Việt Nam là kết quả của sự kết hợp chủ nghĩa Mác ­ Lênin với phong trào công nhân và phong trào yêu nước.",
+            "Như vậy, xây dựng Đảng là đạo đức, là văn minh là một nội dung đặc sắc trong tư tưỡng Hồ Chí Minh về Đảng Cộng sản Việt Nam, là bước phát triển sáng tạo của Người đối với lý luận của V.I. Lênin về đảng kiểu mới của giai cấp vô sản. b)Những vấn đề nguyên tắc trong họạt động của Đảng ­ Đảng lấy chủ nghĩa Mác ­ Lênin làm nền tảng tư tưởng và kim chỉ nam cho hành động: Trong tác phẩm Đường cách mệnh, Hồ Chí Minh khẳng định: “Đảng muốn vững thì phải có chủ nghĩa làm cốt, trong đảng ai cũng phải hiểu, ai cũng phải theo chủ nghĩa ấy.",
+            "Ve' con người Việt Nam, Hồ Chí Minh khẳng định: “Muốn xây dựng chủ nghĩa xã hội, trước hết cần có những con người xã hội chủ nghĩa”.",
+            "Để đạt mục tiêu đó, con đường phát triển của dân tộc Việt Nam là độc lập dân tộc gắn liền với chủ nghĩa xã hội.",
+            "Môn học Tư tưởng Hồ Chí Minh góp phần trang bị cho sinh viên tri thức khoa học về hệ thống quan điểm toàn diện và sâu sắc về cách mạng Việt Nam; hình thành năng lực, phương pháp làm việc, niềm tin, tình cảm cách mạng; góp phần củng cố cho sinh viên về lập trường, quan điểm cách mạng trên nền tảng chủ nghĩa Mác ­ Lênin, tư tưởng Hồ Chí Minh; kiên định mục tiêu độc lập dân tộc và chủ nghĩa xã hội; tích cực, chủ động đấu tranh phê phán những quan điểm sai trái để bảo vệ sự trong sáng của chủ nghĩa Mác ­ Lênin, tư tưởng Hồ Chí Minh, đường lôi, chủ trương của Đảng, chính sách, pháp luật của Nhà nước; biết vận dụng tư tưởng Hồ Chí Minh vào giải quyết các vấn đề đặt ra trong cuộc sống.",
+            "Chỉ có chủ nghĩa xã hội mới là nguồn gốc của tự do, bình đẳng, bác ái, xóa bỏ những bức tường dài ngăn cản con người đoàn kết, yêu thương nhạu2.",
+            "Những tư tưởng cơ bản của Hồ Chí Minh về đặc trưng chính trị trong xã hội xã hội chủ nghĩa không chỉ cho thấy tính nhân văn cao cả của Hồ Chí Minh mà còn cho thấy Người nhận thức rất sâu sắc về sức mạnh, địa vị và vai trò của nhân dân; về sự thắng lợi của chủ nghĩa xã hội khi Đảng lãnh đạo dựa vào nhân dân, huy động được nhân lực, tài lực, trí lực của nhân dân để đem lại lợi ích cho nhân dân. Thứ hai, về kinh tế: Xã hội xã hội chủ nghĩa là xã hội có nền kinh tế phát triển cao dựa trên lực lượng sản xuất hiện đại và chế độ công hữu về tư liệu sản xuất chủ yếu.",
+            "Cùng với những đặc điểm khác và mục tiêu của chủ nghĩa xã hội, đặc điểm này quy định nhiệm vụ của dân tộc ta trong thời kỳ quá độ.",
+            "Chủ nghĩa xã hội là điều kiện để bảo đảm nền độc lập dân tộc vững chắc Chủ nghĩa xã hội là xu thế tất yếu của thời đại và phù hợp với lợi ích của nhân dân Việt Nam.",
+            "Như vậy, theo Hồ Chí Minh, xây dựng chủ nghĩa xã hội là xây dựng cơ sở cho phát triển của đất nước trên tất cả các lĩnh vực. Chủ nghĩa xã hội có khả năng làm cho đất nước phát triển mạnh mẽ, sẽ tạo nền tảng vững chắc để bảo vệ nền độc lập dân tộc và hơn thế nữa, sẽ là một tấm gương cho các quốc gia trên thế giới, nhất là các quốc gia mới giành được độc lập dân tộc đang định hướng xã hội chủ nghĩa.",
+            "Tư tưởng của Người, cùng với chủ nghĩa Mác ­ Lênin là nền tảng tư tưởng, kim chỉ nạm cho hành động của Đảng và cách mạng Việt Nam, là tài sản tinh thần vô cùng to lớn và quý giá của Đảng và dân tộc ta, mãi mãi soi đường cho sự nghiệp cách mạng của Đảng và nhân dân ta”."
+        ],
+        "context_recall_status": "PASS"
+    },
+    {
+        "query_id": "Q2",
+        "question": "Đại hội nào đánh dấu bước ngoặt chuyển sang thời kỳ đổi mới đất nước?",
+        "expected_route": "local",
+        "predicted_route": "local",
+        "routing_correct": true,
+        "extracted_entities": [
+            "Đại hội"
+        ],
+        "matched_nodes": [
+            "Đại hội VI Quốc tế Cộng sản"
+        ],
+        "ppr_top_nodes": [
+            [
+                "Đại hội VI Quốc tế Cộng sản",
+                0.540428712065241
+            ],
+            [
+                "Đại hội VI Quốc tế Cộng sản (năm 1928",
+                0.22978443429595327
+            ],
+            [
+                "Những luận cương về phong trào cách mạng",
+                0.22978443429595327
+            ],
+            [
+                "chế độ xã hội chủ nghĩa",
+                6.048357131139037e-07
+            ],
+            [
+                "chế độ của nhân dân",
+                6.048357131139037e-07
+            ]
+        ],
+        "nodes_found_count": 5,
+        "retrieved_chunks": [
+            "Đã có sự hiểu không đúng từ Quốc tế Cộng sản và từ một số người trong Đảng Cộng sản Đông Dương, do chịu ảnh hưởng quan điểm tả khuynh của Đại hội VI Quốc tế Cộng sản (năm 1928) trên vấn đề tập hợp lực lượng cách mạng ở những nước thuộc địa.",
+            "Đại hội VI Quốc tế Cộng sản (năm 1928) đã thông qua Những luận cương về phong trào cách mạng trong các nước thuộc địa và nửa thuộc địa, trong đó có đoạn viết: chỉ có thể thực hiện hoàn toàn công cuộc giải phóng các nước thuộc địa khi giai cấp vô sản giành được thắng lợi ở các nước tư bản tiên tiến.",
+            "Trong chế độ xã hội chủ nghĩa ­ chế độ của nhân dân, do nhân dân làm chủ, lợi ích của cá nhân gắn liền với lợi ích của chế độ xã hội nên chính nhân dân là chủ thể, là lực lượng quyết định tốc độ xây dựng và sự vững mạnh của chủ nghĩa xã hội2."
+        ],
+        "context_recall_status": "PASS"
+    },
+    {
+        "query_id": "Q3",
+        "question": "Mối quan hệ giữa đạo đức cách mạng và năng lực chuyên môn theo quan điểm Hồ Chí Minh được thể hiện như thế nào?",
+        "expected_route": "multi-hop",
+        "predicted_route": "multi-hop",
+        "routing_correct": true,
+        "extracted_entities": [
+            "Đạo đức cách mạng",
+            "năng lực chuyên môn",
+            "Hồ Chí Minh"
+        ],
+        "matched_nodes": [
+            "Đạo đức cách mạng",
+            "Hồ Chí Minh"
+        ],
+        "ppr_top_nodes": [
+            [
+                "Hồ Chí Minh",
+                0.3600902188621962
+            ],
+            [
+                "Đạo đức cách mạng",
+                0.22976832604562458
+            ],
+            [
+                "môi trường giáo dục",
+                0.06510110569458892
+            ],
+            [
+                "Chủ nghĩa Mác - Lênin",
+                0.01592467520520017
+            ],
+            [
+                "Chủ nghĩa xã hội",
+                0.0070040118332026415
+            ]
+        ],
+        "nodes_found_count": 5,
+        "retrieved_chunks": [
+            "Ban Chấp hành Trung ương Đảng tôn vinh Hồ Chí Minh là “Anh hùng dân tộc vĩ đại”.",
+            "Ngày 2/9/1969, Chủ tịch Hồ Chí Minh qua đòi, trong Điếu văn của Ban Chấp hành Trung ương Đảng có đoạn nêu rõ: “Dân tộc ta, nhân dân ta, non sông đất nước ta đã sinh ra HỒ CHỦ TỊCH, người anh hùng dân tộc vĩ đại, và chính Người đã làm rạng rỡ dân tộc ta, nhân dân ta và non sông đất nước ta”.",
+            "Đại hội đại biểu toàn quốíc lần thứ IV của Đảng (tháng 12/1976) đánh giá: “Thắng lợi to lớn của sự nghiệp chống Mỹ, cứu nước cũng như những trang sử chói lọi của cách mạng Việt Nam ngót nửa thế kỷ nay mãi mãi gắn liền với tên tuổi của Chủ tịch Hồ Chí Minh, người sáng lập và rèn luyện Đảng ta, người khai sinh nền Cộng hoà Dân chủ Việt Nam, người vun trồng khối đại đoàn kết dân tộc và xây dựng lực lượng vũ trang cách mạng, vị lãnh tụ thiên tài của giai cấp công nhân và nhân dân ta, người anh hùng dân tộc vĩ đại, người chiến sĩ lỗi lạc của phong trào cộng sản và công nhận quốc tể ’2.",
+            "Hồ Chí Minh để lại những bài viết, hài nói đã được tập hợp thành bộ sách toàn tập1.",
+            "Tuy nhiên, di sản tinh thần quý báu của Hồ Chí Minh để lại cho dân tộc Việt Nam không chỉ là những tác phẩm, mà còn ở toàn bộ cuộc đời hoạt động của Người, những vấn đề phản ánh qua cuộc sống hằng ngày của Người.",
+            "Thực tiễn chỉ đạo của Hồ Chí Minh đối với cách mạng Việt Nam là một bộ phận vô cùng quan trọng làm nên hệ thống quan điểm toàn diện và sâu sắc của tư tưởng Hồ Chí Minh.",
+            "Hồ Chí Minh đã chú ý kế thừa, phát triển tinh thần đấu tranh anh dũng, bất khuất vì độc lập, tự do của Tổ quốc, nhằm bảo vệ chủ quyền quốc gia và sự toàn vẹn lãnh thổ của chủ nghĩa yêu nước Việt Nam.",
+            "Đối với Lão giáo (hoặc Đạo giáo), Hồ Chí Minh chú ý kế thừa, phát triển tư tưởng của Lão Tử, khuyên con người nên sống gắn bó với thiên nhiên, hòa đồng với thiên nhiên, hơn nữa phải biết bảo vệ môi trường sống.",
+            "Trong tác phẩm Đạo đức cách mạng (1958), Hồ Chí Minh viết: “Làm cách mạng để cải tạo xã hội cũ thành xã hội mới là một sự nghiệp rất vẻ vang, nhưng nó cũng là một nhiệm vụ rất nặng nề, một cuộc đấu tranh rất phức tạp, lâu dài, gian khổ.",
+            "Trong bài Đạo đức cách mạng (1955), Hồ Chí Minh viết: “Tuy năng lực và công việc của mỗi người khác nhau, người làm việc to, người làm việc nhỏ; nhưng ai giữ được đạo đức đều là người cao thượng”. Thực hành tốt đạo đức cá nhân không chỉ có tác dụng tôn vinh nâng cao giá trị của mình mà còn tạo ra sức mạnh nội sinh giúp ta vượt qua mọi thử thách.",
+            "Do vậy, đạo đức cách mạng đòi hỏi mỗi người phải tự giác rèn luyện thông qua các hoạt động thực tiễn, trong công việc, trong các mối quan hệ của mình, phải nhìn thẳng vào mình, không tự lừa đối, huyễn hoặc; phải thấy rõ cái hay, cái tốt, cái thiện của mình để phát huy và thấy rõ cái dở, cái xấu, cái ác của mình để khắc phục; phải kiên trì rèn luyện liên tục, tu dưỡng suốt đời, trong đó, thời tuổi trẻ đặc biệt quan trọng. Đạo đức không phải là cái gì đó có tính “n hất thành bất biến”, mà nó được hình thành, phát triển do môi trường giáo dục, do sự rèn luyện, phấn đấu và tu dưỡng bản thân của mỗi người.",
+            "Trong bài Nâng cao đạo đức cách mạng, quét sạch chủ nghĩa cá nhân (năm 1969), Người viết: “do cá nhân chủ nghĩa mà phạm nhiều sai lầm...",
+            "Đại hội VII của Đảng khẳng định: “Đảng lấy chủ nghĩa Mác ­ Lênin và tư tưởng Hồ Chí Minh làm nền tảng tư tưởng, kim chỉ nam cho hành động”. Đại hội cũng nêu rõ: “Tư tưởng Hồ Chí Minh chính là kết quả sự vận dụng sáng tạo chủ nghĩa Mác ­ Lênin trong điều kiện cụ thể của nước ta và trong thực tế tư tưởng Hồ Chí Minh đã trở thành một tài sản tinh thần quý báu của Đảng ta và của cả dân tộc”.",
+            "Vận dụng và phát triển sáng tạo chủ nghĩa Mác ­ Lênin, Hồ Chí Minh đã giải quyết được cuộc khủng hoảng đường lối cứu nước và người lãnh đạo cách mạng ở Việt Nam cuối thế kỷ XIX ­ đầu thế kỷ XX.",
+            "Trên cơ sở lập trường, quan điểm và phương pháp của chủ nghĩa Mác ­ Lênin, Hồ Chí Minh đã triệt để kế thừa, đổi mới, phát triển những giá trị truyền thống tốt đẹp của dân tộc Việt Nam, tinh hoa văn hóa nhân loại kết hợp với thực tiễn cách mạng trong nước và thế giới hình thành nên một hệ thống các quan điểm cơ bản, toàn diện về cách mạng Việt Nam.",
+            "Tại Đại hội đại biểu toàn quốc lần thứ XII, tổng kết 86 năm hoạt động, Đảng Cộng sản Việt Nam khẳng định: “Chủ tịch Hồ Chí Minh vĩ đại, lãnh tụ thiên tài của Đảng và nhân dân ta, Người thầy vĩ đại của cách mạng Việt Nam, Người sáng lập, lãnh đạo và rèn luyện Đảng ta, Anh hùng giải phóng dân tộc, Danh nhân văn hóa thế giối, Người đã làm rạng r8 dân tộc ta, non sông đất nước ta, Người chiến sĩ cộng sản quốc tế mẫu mực, Người bạn thân thiết của các dân tộc đấu tranh vì hòa bình, độc lập dân tộc, dân chủ và tiến bộ xã hội trên toàn thế giới. Tư tưởng của Người, cùng với chủ nghĩa Mác ­ Lênin là nền tảng tư tưởng, kim chỉ nạm cho hành động của Đảng và cách mạng Việt Nam, là tài sản tinh thần vô cùng to lớn và quý giá của Đảng và dân tộc ta, mãi mãi soi đường cho sự nghiệp cách mạng của Đảng và nhân dân ta”.",
+            "Hồ Chí Minh quan niệm, chủ nghĩa Mác ­ Lênin là khoa học về cách mạng của quần chúng bị áp bức và bóc lột; là khoa học về sự thắng lợi của chủ nghĩa xã hội ở tất cả các nước; khoa học về xây dựng chủ nghĩa cộng sản2 nên theo Người, cuộc cách mạng mà giai cấp công nhân thực hiện chỉ có thể đạt được thành tựu trên cơ sở trung thành sắt đá với những nguyên tắc của chủ nghĩa Mác ­ Lênin3.",
+            "Hồ Chí Minh quan niệm, chủ nghĩa Mác ­ Lênin là khoa học về cách mạng của quần chúng bị áp bức và bóc lột; là khoa học về sự thắng lợi của chủ nghĩa xã hội ở tất cả các nước; khoa học về xây dựng chủ nghĩa cộng sản2 nên theo Người, cuộc cách mạng mà giai cấp công nhân thực hiện chỉ có thể đạt được thành tựu trên cơ sở trung thành sắt đá với những nguyên tắc của chủ nghĩa Mác ­ Lênin3. Chính vì vậy Người luôn nhắc nhở, khuyến khích, động viên mọi người phải không ngừng “học tập lập trường, quan điểm và phương pháp của chủ nghĩa Mác ­ Lênin”, phải “cụ thể hóa chủ nghĩa Mác ­ Lênin cho thích hợp với điều kiện hoàn cảnh từng lúc và từng nơi”.",
+            "Đối với Việt Nam, Hồ Chí Minh nhận định: Sự ra đời của Đảng Cộng sản Việt Nam là kết quả của sự kết hợp chủ nghĩa Mác ­ Lênin với phong trào công nhân và phong trào yêu nước.",
+            "Như vậy, xây dựng Đảng là đạo đức, là văn minh là một nội dung đặc sắc trong tư tưỡng Hồ Chí Minh về Đảng Cộng sản Việt Nam, là bước phát triển sáng tạo của Người đối với lý luận của V.I. Lênin về đảng kiểu mới của giai cấp vô sản. b)Những vấn đề nguyên tắc trong họạt động của Đảng ­ Đảng lấy chủ nghĩa Mác ­ Lênin làm nền tảng tư tưởng và kim chỉ nam cho hành động: Trong tác phẩm Đường cách mệnh, Hồ Chí Minh khẳng định: “Đảng muốn vững thì phải có chủ nghĩa làm cốt, trong đảng ai cũng phải hiểu, ai cũng phải theo chủ nghĩa ấy.",
+            "Ve' con người Việt Nam, Hồ Chí Minh khẳng định: “Muốn xây dựng chủ nghĩa xã hội, trước hết cần có những con người xã hội chủ nghĩa”.",
+            "Để đạt mục tiêu đó, con đường phát triển của dân tộc Việt Nam là độc lập dân tộc gắn liền với chủ nghĩa xã hội.",
+            "Môn học Tư tưởng Hồ Chí Minh góp phần trang bị cho sinh viên tri thức khoa học về hệ thống quan điểm toàn diện và sâu sắc về cách mạng Việt Nam; hình thành năng lực, phương pháp làm việc, niềm tin, tình cảm cách mạng; góp phần củng cố cho sinh viên về lập trường, quan điểm cách mạng trên nền tảng chủ nghĩa Mác ­ Lênin, tư tưởng Hồ Chí Minh; kiên định mục tiêu độc lập dân tộc và chủ nghĩa xã hội; tích cực, chủ động đấu tranh phê phán những quan điểm sai trái để bảo vệ sự trong sáng của chủ nghĩa Mác ­ Lênin, tư tưởng Hồ Chí Minh, đường lôi, chủ trương của Đảng, chính sách, pháp luật của Nhà nước; biết vận dụng tư tưởng Hồ Chí Minh vào giải quyết các vấn đề đặt ra trong cuộc sống.",
+            "Chỉ có chủ nghĩa xã hội mới là nguồn gốc của tự do, bình đẳng, bác ái, xóa bỏ những bức tường dài ngăn cản con người đoàn kết, yêu thương nhạu2.",
+            "Những tư tưởng cơ bản của Hồ Chí Minh về đặc trưng chính trị trong xã hội xã hội chủ nghĩa không chỉ cho thấy tính nhân văn cao cả của Hồ Chí Minh mà còn cho thấy Người nhận thức rất sâu sắc về sức mạnh, địa vị và vai trò của nhân dân; về sự thắng lợi của chủ nghĩa xã hội khi Đảng lãnh đạo dựa vào nhân dân, huy động được nhân lực, tài lực, trí lực của nhân dân để đem lại lợi ích cho nhân dân. Thứ hai, về kinh tế: Xã hội xã hội chủ nghĩa là xã hội có nền kinh tế phát triển cao dựa trên lực lượng sản xuất hiện đại và chế độ công hữu về tư liệu sản xuất chủ yếu.",
+            "Cùng với những đặc điểm khác và mục tiêu của chủ nghĩa xã hội, đặc điểm này quy định nhiệm vụ của dân tộc ta trong thời kỳ quá độ.",
+            "Chủ nghĩa xã hội là điều kiện để bảo đảm nền độc lập dân tộc vững chắc Chủ nghĩa xã hội là xu thế tất yếu của thời đại và phù hợp với lợi ích của nhân dân Việt Nam.",
+            "Như vậy, theo Hồ Chí Minh, xây dựng chủ nghĩa xã hội là xây dựng cơ sở cho phát triển của đất nước trên tất cả các lĩnh vực. Chủ nghĩa xã hội có khả năng làm cho đất nước phát triển mạnh mẽ, sẽ tạo nền tảng vững chắc để bảo vệ nền độc lập dân tộc và hơn thế nữa, sẽ là một tấm gương cho các quốc gia trên thế giới, nhất là các quốc gia mới giành được độc lập dân tộc đang định hướng xã hội chủ nghĩa."
+        ],
+        "context_recall_status": "PASS"
+    }
+]

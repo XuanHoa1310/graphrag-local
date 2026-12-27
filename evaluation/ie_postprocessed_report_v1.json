@@ -1,0 +1,157 @@
+{
+  "schema_version": "ie-postprocessed-v1",
+  "baseline_report": "evaluation/ie_evaluation_report.json",
+  "comparison_report": "evaluation/ie_evaluation_report_v4.json",
+  "gold_chunks": 12,
+  "gold_entities": 76,
+  "gold_relations": 33,
+  "raw_scope": {
+    "mention_detection": {
+      "exact": {
+        "tp": 19,
+        "predicted": 34,
+        "gold": 76,
+        "precision": 0.5588235294117647,
+        "recall": 0.25,
+        "f1": 0.34545454545454546
+      },
+      "overlap": {
+        "tp": 27,
+        "predicted": 34,
+        "gold": 76,
+        "precision": 0.7941176470588235,
+        "recall": 0.35526315789473684,
+        "f1": 0.4909090909090909
+      },
+      "exact_matches": 19,
+      "overlap_only_matches": 8
+    },
+    "entity_typing_after_alignment": {
+      "tp": 16,
+      "predicted": 27,
+      "gold": 76,
+      "precision": 0.5925925925925926,
+      "recall": 0.21052631578947367,
+      "f1": 0.3106796116504854
+    },
+    "relation_after_entity_alignment": {
+      "strict_raw": {
+        "tp": 1,
+        "predicted": 17,
+        "gold": 33,
+        "precision": 0.058823529411764705,
+        "recall": 0.030303030303030304,
+        "f1": 0.04
+      },
+      "strict_normalized": {
+        "tp": 1,
+        "predicted": 17,
+        "gold": 33,
+        "precision": 0.058823529411764705,
+        "recall": 0.030303030303030304,
+        "f1": 0.04
+      },
+      "semantic_alias": {
+        "tp": 0,
+        "predicted": 17,
+        "gold": 33,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "taxonomy_compatible": {
+        "tp": 0,
+        "predicted": 17,
+        "gold": 33,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "reversed_direction": {
+        "count": 0,
+        "gold": 33
+      }
+    },
+    "system_entity_count": 34,
+    "system_relation_count": 17
+  },
+  "postprocessed_scope": {
+    "mention_detection": {
+      "exact": {
+        "tp": 17,
+        "predicted": 28,
+        "gold": 76,
+        "precision": 0.6071428571428571,
+        "recall": 0.2236842105263158,
+        "f1": 0.32692307692307687
+      },
+      "overlap": {
+        "tp": 22,
+        "predicted": 28,
+        "gold": 76,
+        "precision": 0.7857142857142857,
+        "recall": 0.2894736842105263,
+        "f1": 0.423076923076923
+      },
+      "exact_matches": 17,
+      "overlap_only_matches": 5
+    },
+    "entity_typing_after_alignment": {
+      "tp": 14,
+      "predicted": 22,
+      "gold": 76,
+      "precision": 0.6363636363636364,
+      "recall": 0.18421052631578946,
+      "f1": 0.2857142857142857
+    },
+    "relation_after_entity_alignment": {
+      "strict_raw": {
+        "tp": 0,
+        "predicted": 11,
+        "gold": 33,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "strict_normalized": {
+        "tp": 1,
+        "predicted": 11,
+        "gold": 33,
+        "precision": 0.09090909090909091,
+        "recall": 0.030303030303030304,
+        "f1": 0.045454545454545456
+      },
+      "semantic_alias": {
+        "tp": 0,
+        "predicted": 11,
+        "gold": 33,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "taxonomy_compatible": {
+        "tp": 0,
+        "predicted": 11,
+        "gold": 33,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "reversed_direction": {
+        "count": 0,
+        "gold": 33
+      }
+    },
+    "system_entity_count": 28,
+    "system_relation_count": 11
+  },
+  "relation_only_diagnostic": {
+    "matched": 0,
+    "aligned_pairs": 3,
+    "gold_relations": 33,
+    "accuracy_on_aligned_pairs": 0.0
+  },
+  "changes_count": 14,
+  "policy": "Conservative deterministic normalization and rejection only; no LLM regeneration and no inferred relations.",
+  "warning": "Postprocessed scores are diagnostic and must not replace raw extraction scores in the main result table."
+}

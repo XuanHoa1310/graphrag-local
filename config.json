@@ -3,7 +3,7 @@
   "pdf_name": "GiaotrinhTTHCM_clean.pdf",
   "model": "qwen2.5:3b-instruct",
   "embedding_model": "BAAI/bge-m3",
-  "device": "auto",
+  "device": "cpu",
   "min_free_gb": 1.5,
   "chunk_max_chars": 900,
   "chunk_overlap_sentences": 1,

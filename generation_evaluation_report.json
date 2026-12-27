@@ -1,0 +1,23 @@
+[
+    {
+        "query_id": "Q1",
+        "question": "Nội dung cơ bản của tư tưởng Hồ Chí Minh về độc lập dân tộc gắn liền với chủ nghĩa xã hội là gì?",
+        "expected_route": "global",
+        "used_chunks_count": 7,
+        "generated_answer": "Tư tưởng Hồ Chí Minh về độc lập dân tộc gắn liền với chủ nghĩa xã hội thể hiện qua việc Người đặt nền tảng cho sự nghiệp đấu tranh giải phóng dân tộc, đồng thời xây dựng và phát triển chủ nghĩa xã hội tại Việt Nam. Hồ Chí Minh đã chú ý kế thừa, phát triển tinh thần đấu tranh anh dũng, bất khuất vì độc lập, tự do của Tổ quốc, nhằm bảo vệ chủ quyền quốc gia và sự toàn vẹn lãnh thổ của chủ nghĩa yêu nước Việt Nam. Đồng thời, Người cũng đã xây dựng và phát triển chủ nghĩa xã hội tại Việt Nam, thể hiện qua những bài viết, lời nói đã được tập hợp thành bộ sách toàn tập, và qua cuộc sống hằng ngày của Người."
+    },
+    {
+        "query_id": "Q2",
+        "question": "Đại hội nào đánh dấu bước ngoặt chuyển sang thời kỳ đổi mới đất nước?",
+        "expected_route": "local",
+        "used_chunks_count": 3,
+        "generated_answer": "Dữ liệu hiện tại của hệ thống không đủ thông tin để trả lời câu hỏi này."
+    },
+    {
+        "query_id": "Q3",
+        "question": "Mối quan hệ giữa đạo đức cách mạng và năng lực chuyên môn theo quan điểm Hồ Chí Minh được thể hiện như thế nào?",
+        "expected_route": "multi-hop",
+        "used_chunks_count": 7,
+        "generated_answer": "Theo quan điểm của Hồ Chí Minh, đạo đức cách mạng và năng lực chuyên môn đều được coi là yếu tố quan trọng trong việc lãnh đạo và thực hiện thành công sự nghiệp cách mạng. Hồ Chí Minh nhấn mạnh tầm quan trọng của việc kết hợp giữa đạo đức cách mạng và năng lực chuyên môn trong cuộc sống và công việc của mình. Ông cho rằng, một người lãnh đạo cần phải không chỉ có kiến thức và kỹ năng chuyên môn, mà còn phải có đạo đức cách mạng cao, sẵn sàng hy sinh và đấu tranh vì lợi ích của nhân dân. Ông cũng cho rằng, đạo đức cách mạng là nền tảng quan trọng để xây dựng và phát triển năng lực chuyên môn, đồng thời năng lực chuyên môn cũng là một phần quan trọng trong việc thực hiện tốt đạo đức cách mạng."
+    }
+]

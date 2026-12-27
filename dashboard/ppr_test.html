@@ -1,0 +1,97 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GraphRAG TTHCM - Test PPR Pipeline</title><style>
+:root{--bg:#07121e;--panel:#112131;--line:#304455;--text:#f0f5fa;--muted:#aab8c6;--blue:#2e8cff;--green:#5bd57d}
+*{box-sizing:border-box}html,body{margin:0;background:#050b13;color:var(--text);font:14px Segoe UI,Arial,sans-serif}
+body{padding:24px}
+.app{max-width:960px;margin:0 auto}
+header{margin-bottom:20px}
+header h1{margin:0;font-size:26px;color:#2e8cff}
+header p{margin:6px 0 0;color:var(--muted);font-size:13px}
+header a{color:#5aa8ff;text-decoration:none}
+.qbox{border:1px solid #41556a;background:#101d2a;border-radius:8px;padding:12px;margin-bottom:12px}
+.qbox textarea{width:100%;height:70px;resize:vertical;border:0;outline:0;background:transparent;color:white;font-size:14px}
+.row{display:flex;gap:12px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.row label{font-size:12px;color:var(--muted)}
+.row input[type=number]{width:70px;background:#101d2a;border:1px solid #3b4d60;color:white;border-radius:5px;padding:5px 8px}
+button{font:inherit;cursor:pointer}
+.primary{height:40px;padding:0 20px;border-radius:7px;color:white;font-weight:700;border:0;background:linear-gradient(90deg,#4c42ff,#6047f2)}
+.primary:disabled{opacity:.6;cursor:default}
+.panel{border:1px solid var(--line);background:linear-gradient(145deg,#122131,#0e1d2c);border-radius:8px;padding:16px;margin-bottom:14px}
+.panel h2{margin:0 0 10px;font-size:14px;color:#5aa8ff}
+.tag{display:inline-block;background:#122338;border:1px solid #31506d;color:#d9e9fa;border-radius:6px;padding:4px 10px;margin:3px;font-size:12px}
+.tag.seed{background:#123327;border-color:#2d6245;color:#60df84}
+.node-row{display:flex;justify-content:space-between;border-bottom:1px solid #223344;padding:6px 0;font-size:13px}
+.node-row b{color:#5aa8ff}
+.chunk{border:1px solid #294159;background:#0f2132;border-radius:6px;padding:10px;margin-bottom:8px;font-size:12.5px;line-height:1.5;color:#dbe6f0}
+.answer{line-height:1.6;white-space:pre-wrap}
+.empty{color:#8296aa;font-style:italic}
+.meta{color:var(--muted);font-size:12px;margin-top:10px}
+.spin{width:30px;height:30px;border:3px solid #1d3c5f;border-top-color:#338fff;border-radius:50%;animation:s 1s linear infinite;margin:20px auto}
+@keyframes s{to{transform:rotate(360deg)}}
+.toast{position:fixed;right:25px;bottom:25px;background:#13263a;border:1px solid #386084;padding:12px 16px;border-radius:7px;opacity:0;transition:.2s}
+.toast.show{opacity:1}
+</style></head>
+<body><div class="app">
+<header>
+  <h1>◎ GraphRAG TTHCM — Test Pipeline PPR</h1>
+  <p>Trích xuất entity bằng LLM → Khớp mờ với đồ thị → Personalized PageRank → Lấy context → Sinh câu trả lời. &nbsp;<a href="/">← Về dashboard chính</a></p>
+</header>
+
+<div class="qbox"><textarea id="question" placeholder="Nhập câu hỏi về Tư tưởng Hồ Chí Minh...">Nội dung cơ bản của tư tưởng Hồ Chí Minh về độc lập dân tộc gắn liền với chủ nghĩa xã hội là gì?</textarea></div>
+<div class="row">
+  <label>Top-K node PPR <input id="topk" type="number" value="5" min="1" max="20"></label>
+  <label>Số chunk tối đa đưa vào LLM <input id="maxchunks" type="number" value="7" min="1" max="20"></label>
+  <button class="primary" id="run">🚀 Chạy Pipeline PPR</button>
+</div>
+
+<div id="result"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(m){$('#toast').textContent=m;$('#toast').classList.add('show');setTimeout(()=>$('#toast').classList.remove('show'),3000)}
+
+async function api(u,o){
+  let r=await fetch(u,o),p=await r.json();
+  if(!r.ok) throw Error(p.error||r.status);
+  return p;
+}
+
+function tagList(items,seedSet){
+  if(!items||!items.length) return '<span class="empty">Không có.</span>';
+  return items.map(x=>`<span class="tag${seedSet&&seedSet.has(x)?' seed':''}">${esc(x)}</span>`).join('');
+}
+
+function render(p){
+  let matchedSet=new Set(p.matched_nodes||[]);
+  let nodesHtml=(p.ppr_top_nodes||[]).map(([n,s])=>`<div class="node-row"><span>${esc(n)}</span><b>${s.toFixed(4)}</b></div>`).join('')||'<span class="empty">Không tìm thấy node nào.</span>';
+  let chunksHtml=(p.retrieved_chunks||[]).slice(0,p.used_chunks_count).map((c,i)=>`<div class="chunk">#${i+1}. ${esc(c)}</div>`).join('')||'<span class="empty">Không có đoạn văn bản nào.</span>';
+  $('#result').innerHTML=`
+    <div class="panel"><h2>1. Thực thể LLM trích xuất</h2>${tagList(p.extracted_entities)}</div>
+    <div class="panel"><h2>2. Node khớp trong đồ thị (fuzzy match)</h2>${tagList(p.matched_nodes)}</div>
+    <div class="panel"><h2>3. Top node theo Personalized PageRank</h2>${nodesHtml}</div>
+    <div class="panel"><h2>4. Context đưa vào LLM (${p.used_chunks_count}/${(p.retrieved_chunks||[]).length} đoạn)</h2>${chunksHtml}</div>
+    <div class="panel"><h2>5. Câu trả lời sinh ra</h2><div class="answer">${esc(p.generated_answer)}</div>
+      <div class="meta">⏱ Thời gian xử lý: ${p.elapsed}s</div>
+    </div>`;
+}
+
+async function run(){
+  let q=$('#question').value.trim();
+  if(!q) return toast('Hãy nhập câu hỏi.');
+  $('#run').disabled=true; $('#run').textContent='◌ Đang xử lý...';
+  $('#result').innerHTML='<div class="spin"></div>';
+  try{
+    let payload=await api('/api/ppr_query',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({question:q,top_k:+$('#topk').value,max_chunks:+$('#maxchunks').value})});
+    render(payload);
+  }catch(e){
+    $('#result').innerHTML=`<div class="panel"><span class="empty">Lỗi: ${esc(e.message)}</span></div>`;
+    toast(e.message);
+  }finally{
+    $('#run').disabled=false; $('#run').textContent='🚀 Chạy Pipeline PPR';
+  }
+}
+$('#run').onclick=run;
+</script>
+</div></body></html>

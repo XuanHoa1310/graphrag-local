@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GraphRAG - Tư tưởng Hồ Chí Minh</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            /* ═══════════════════════════════════════════════════════════
+               DARK AI DASHBOARD - FUTURISTIC GLASSMORPHISM
+               ═══════════════════════════════════════════════════════════ */
+
+            /* Background Colors - Navy với hint tím */
+            --bg-primary: #090D22;
+            --bg-secondary: #101735;
+            --bg-sidebar: #0D1028;
+            --bg-card: #1A2245;
+            --bg-elevated: #23264D;
+            --bg-input: #151D3A;
+
+            /* Glassmorphism */
+            --bg-glass: rgba(26, 34, 69, 0.82);
+            --border-glass: rgba(124, 143, 220, 0.28);
+
+            /* Primary & Accent Colors */
+            --primary-purple: #7C3AED;
+            --secondary-purple: #A855F7;
+            --purple-highlight: #C084FC;
+
+            /* Functional Colors */
+            --color-blue: #38BDF8;
+            --color-cyan: #2DD4BF;
+            --color-pink: #EC4899;
+            --color-gold: #FBBF24;
+            --color-success: #34D399;
+
+            /* GraphRAG Semantic Colors */
+            --color-documents: #38BDF8;
+            --color-entities: #818CF8;
+            --color-relations: #2DD4BF;
+            --color-node-center: #EC4899;
+            --color-node-concept: #A855F7;
+
+            /* Text Colors - WCAG AA Compliant */
+            --text-heading: #F1F5FF;
+            --text-primary: #E2E8F0;
+            --text-secondary: #A5B4D4;
+            --text-muted: #8997B9;
+
+            /* Legacy mappings */
+            --text-white: var(--text-heading);
+            --text-light: var(--text-primary);
+            --text-gray: var(--text-secondary);
+
+            /* Border */
+            --border-color: #354574;
+
+            /* Gradients */
+            --gradient-primary: linear-gradient(135deg, #5B21B6, #A855F7);
+            --gradient-button: linear-gradient(90deg, #6D28D9, #9333EA, #EC4899);
+            --gradient-card: linear-gradient(135deg, #1C264C, #111834);
+            --gradient-logo: linear-gradient(135deg, #7C3AED, #A855F7, #EC4899);
+            --gradient-purple: linear-gradient(135deg, #7C3AED, #A855F7);
+            --gradient-cyan: linear-gradient(135deg, #2DD4BF, #38BDF8);
+            --gradient-green: linear-gradient(135deg, #34D399, #2DD4BF);
+            --gradient-yellow: linear-gradient(135deg, #FBBF24, #F59E0B);
+
+            /* Glow - Tinh tế hơn */
+            --glow-purple: 0 0 12px rgba(124, 58, 237, 0.4);
+            --glow-cyan: 0 0 12px rgba(45, 212, 191, 0.4);
+            --glow-green: 0 0 12px rgba(52, 211, 153, 0.4);
+            --glow-yellow: 0 0 12px rgba(251, 191, 36, 0.4);
+            --glow-pink: 0 0 12px rgba(236, 72, 153, 0.4);
+
+            /* Neon Colors - Legacy support */
+            --neon-purple: var(--secondary-purple);
+            --neon-pink: var(--color-pink);
+            --neon-cyan: var(--color-cyan);
+            --neon-green: var(--color-success);
+            --neon-yellow: var(--color-gold);
+            --neon-orange: #F59E0B;
+            --neon-red: #EF4444;
+        }
+
+        /* Light Theme */
+        .light-theme {
+            --bg-primary: #F1F5F9;
+            --bg-secondary: #E2E8F0;
+            --bg-sidebar: #1E1B4B;
+            --bg-card: rgba(255, 255, 255, 0.95);
+            --bg-elevated: #FFFFFF;
+            --bg-input: #F8FAFC;
+            --bg-glass: rgba(255, 255, 255, 0.85);
+            --border-glass: rgba(124, 58, 237, 0.2);
+            --border-color: #CBD5E1;
+            --text-heading: #1E293B;
+            --text-primary: #334155;
+            --text-secondary: #64748B;
+            --text-muted: #94A3B8;
+            --text-white: var(--text-heading);
+            --text-light: var(--text-primary);
+            --text-gray: var(--text-secondary);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-white);
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: all 0.3s ease;
+        }
+
+        /* Subtle Background Pattern - Static */
+        .stars {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            background-image:
+                radial-gradient(1px 1px at 100px 50px, rgba(124, 143, 220, 0.15), transparent),
+                radial-gradient(1px 1px at 250px 120px, rgba(124, 143, 220, 0.1), transparent),
+                radial-gradient(1px 1px at 400px 80px, rgba(124, 143, 220, 0.12), transparent),
+                radial-gradient(1px 1px at 550px 180px, rgba(124, 143, 220, 0.08), transparent);
+            background-size: 700px 300px;
+            opacity: 0.6;
+        }
+
+        .light-theme .stars { display: none; }
+
+        /* Layout */
+        .app { display: flex; min-height: 100vh; position: relative; z-index: 1; }
+
+        /* ========== SIDEBAR ========== */
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(180deg, var(--bg-sidebar) 0%, #080B1A 100%);
+            padding: 20px 15px;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            border-right: 1px solid var(--border-color);
+            z-index: 100;
+        }
+
+        /* Logo */
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 25px;
+            margin-bottom: 15px;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            position: relative;
+        }
+
+        .logo-icon::before {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            background: var(--gradient-logo);
+            border-radius: 50%;
+            filter: blur(8px);
+            opacity: 0.5;
+        }
+
+        .logo-icon svg {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            z-index: 1;
+        }
+
+        .logo-text h1 {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--purple-highlight);
+            letter-spacing: -0.02em;
+        }
+
+        .logo-text p {
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* Nav Menu */
+        .nav-menu { flex: 1; margin-top: 10px; }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            color: var(--text-gray);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 4px;
+            font-size: 14px;
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 3px;
+            height: 100%;
+            background: var(--gradient-purple);
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .nav-item:hover {
+            background: rgba(168, 85, 247, 0.1);
+            color: var(--text-white);
+        }
+
+        .nav-item:hover::before {
+            transform: scaleY(1);
+        }
+
+        .nav-item.active {
+            background: var(--gradient-primary);
+            color: var(--text-heading);
+        }
+
+        .nav-item.active::before { display: none; }
+
+        .nav-item i { width: 20px; font-size: 16px; }
+
+        /* Lotus Decoration - Static */
+        .lotus {
+            width: 120px;
+            height: 95px;
+            margin: 15px auto;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 110"><defs><linearGradient id="lotus1" x1="0%25" y1="0%25" x2="100%25" y2="100%25"><stop offset="0%25" style="stop-color:%23EC4899"/><stop offset="100%25" style="stop-color:%237C3AED"/></linearGradient><linearGradient id="lotus2" x1="0%25" y1="100%25" x2="100%25" y2="0%25"><stop offset="0%25" style="stop-color:%23A855F7"/><stop offset="100%25" style="stop-color:%23C084FC"/></linearGradient></defs><ellipse cx="70" cy="90" rx="45" ry="12" fill="%23354574" opacity="0.4"/><path d="M70 85 Q45 60 25 75 Q50 45 70 15 Q90 45 115 75 Q95 60 70 85" fill="url(%23lotus1)" opacity="0.9"/><path d="M70 85 Q52 65 40 75 Q55 50 70 25 Q85 50 100 75 Q88 65 70 85" fill="url(%23lotus2)" opacity="0.95"/><path d="M70 85 Q58 70 52 77 Q62 55 70 35 Q78 55 88 77 Q82 70 70 85" fill="%23F1F5FF"/><circle cx="70" cy="55" r="5" fill="%23FBBF24" opacity="0.8"/></svg>') no-repeat center;
+            background-size: contain;
+            opacity: 0.85;
+        }
+
+        /* Sidebar Footer */
+        .sidebar-footer {
+            padding: 15px;
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            border: 1px solid var(--border-glass);
+        }
+
+        .sidebar-footer h4 {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--text-light);
+        }
+
+        .sidebar-footer p {
+            font-size: 10px;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .version {
+            text-align: center;
+            margin-top: 12px;
+            padding: 8px;
+            background: rgba(168, 85, 247, 0.1);
+            border-radius: 8px;
+            font-size: 12px;
+            color: var(--neon-purple);
+            border: 1px solid rgba(168, 85, 247, 0.2);
+        }
+
+        /* ========== MAIN CONTENT ========== */
+        .main {
+            flex: 1;
+            margin-left: 250px;
+            min-height: 100vh;
+        }
+
+        /* ========== HEADER / BANNER ========== */
+        .header {
+            position: relative;
+            padding: 30px 35px;
+            min-height: 200px;
+            background: linear-gradient(135deg, #1C264C 0%, #111834 50%, #0D1028 100%);
+            overflow: hidden;
+        }
+
+        /* Flag Background */
+        .flag-bg {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 45%;
+            height: 100%;
+            background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
+            clip-path: polygon(30% 0, 100% 0, 100% 100%, 0 100%);
+            opacity: 0.2;
+        }
+
+        .flag-bg::before {
+            content: "★";
+            position: absolute;
+            top: 50%;
+            left: 60%;
+            transform: translate(-50%, -50%);
+            font-size: 70px;
+            color: #FBBF24;
+            opacity: 0.6;
+            text-shadow: 0 0 30px rgba(251, 191, 36, 0.5);
+        }
+
+        /* HCM Portrait */
+        .hcm-portrait {
+            position: absolute;
+            top: 0;
+            right: 5%;
+            width: 300px;
+            height: 100%;
+            background: url('https://upload.wikimedia.org/wikipedia/commons/1/1c/Ho_Chi_Minh_1946.jpg') no-repeat center top;
+            background-size: cover;
+            opacity: 0.35;
+            mask-image: linear-gradient(to left, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.4) 50%, transparent 100%);
+            -webkit-mask-image: linear-gradient(to left, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.4) 50%, transparent 100%);
+        }
+
+        /* Header Content */
+        .header-content {
+            position: relative;
+            z-index: 10;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .header-title h1 {
+            font-size: 34px;
+            font-weight: 300;
+            line-height: 1.3;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .header-title h1 span {
+            font-weight: 800;
+            color: var(--purple-highlight);
+        }
+
+        .header-title p {
+            font-size: 14px;
+            color: var(--text-gray);
+            margin-top: 10px;
+            line-height: 1.5;
+        }
+
+        /* Header Actions */
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .theme-toggle {
+            display: flex;
+            align-items: center;
+            padding: 5px;
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-glass);
+            border-radius: 25px;
+            gap: 5px;
+        }
+
+        .theme-toggle button {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            background: transparent;
+            color: var(--text-gray);
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .theme-toggle button.active,
+        .theme-toggle button:hover {
+            background: var(--gradient-primary);
+            color: var(--text-heading);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 16px 6px 6px;
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-glass);
+            border-radius: 30px;
+            cursor: pointer;
+            transition: border-color 0.2s ease;
+        }
+
+        .user-profile:hover {
+            border-color: rgba(124, 58, 237, 0.5);
+        }
+
+        .user-avatar {
+            width: 38px;
+            height: 38px;
+            background: var(--gradient-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 15px;
+            color: var(--text-heading);
+        }
+
+        .user-name {
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        /* Status Badges */
+        .status-badges {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 25px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-badge .dot {
+            width: 10px;
+            height: 10px;
+            background: var(--color-success);
+            border-radius: 50%;
+        }
+
+        .status-badge.llm {
+            border-color: rgba(124, 58, 237, 0.3);
+        }
+
+        .status-badge.llm i {
+            color: var(--secondary-purple);
+        }
+
+        /* ========== STATS GRID ========== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            padding: 0 35px;
+            margin-top: -35px;
+            position: relative;
+            z-index: 20;
+        }
+
+        .stat-card {
+            background: rgba(26, 34, 69, 0.82);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(124, 143, 220, 0.28);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--card-gradient);
+            opacity: 1;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--card-color);
+        }
+
+        /* GraphRAG Semantic Colors */
+        .stat-card.purple { --card-gradient: linear-gradient(90deg, #7C3AED, #A855F7); --card-color: #A855F7; }
+        .stat-card.cyan { --card-gradient: linear-gradient(90deg, #38BDF8, #2DD4BF); --card-color: #38BDF8; }
+        .stat-card.green { --card-gradient: linear-gradient(90deg, #2DD4BF, #34D399); --card-color: #2DD4BF; }
+        .stat-card.yellow { --card-gradient: linear-gradient(90deg, #FBBF24, #F59E0B); --card-color: #FBBF24; }
+
+        .stat-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            background: var(--card-gradient);
+            color: var(--text-heading);
+        }
+
+        .stat-info h3 {
+            font-size: 30px;
+            font-weight: 700;
+        }
+
+        .stat-info p {
+            font-size: 12px;
+            color: var(--text-gray);
+            margin-top: 3px;
+        }
+
+        .stat-chart {
+            width: 85px;
+            height: 45px;
+            opacity: 0.7;
+        }
+
+        /* ========== CONTENT ========== */
+        .content {
+            padding: 30px 35px;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        /* Glassmorphism Card */
+        .card {
+            background: rgba(26, 34, 69, 0.82);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(124, 143, 220, 0.28);
+            border-radius: 16px;
+            padding: 22px;
+            transition: border-color 0.2s ease;
+        }
+
+        .card:hover {
+            border-color: rgba(124, 58, 237, 0.5);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-header h3 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .card-header h3 i.star { color: var(--neon-yellow); }
+        .card-header h3 i.graph { color: var(--neon-cyan); }
+
+        .card-action {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: var(--text-gray);
+            padding: 8px 14px;
+            background: rgba(168, 85, 247, 0.1);
+            border: 1px solid var(--border-glass);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .card-action:hover {
+            background: var(--gradient-purple);
+            color: white;
+            border-color: transparent;
+        }
+
+        /* ========== CHAT ========== */
+        .chat-container {
+            height: 340px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .message { margin-bottom: 18px; }
+
+        .message.user {
+            display: flex;
+            justify-content: center;
+        }
+
+        .message.user .msg-bubble {
+            background: var(--gradient-primary);
+            padding: 14px 24px;
+            border-radius: 25px;
+            font-size: 13px;
+            max-width: 90%;
+            color: var(--text-heading);
+        }
+
+        .message.assistant {
+            display: flex;
+            gap: 14px;
+        }
+
+        .bot-avatar {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #1C264C, #23264D);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border: 2px solid var(--color-cyan);
+        }
+
+        .bot-avatar i {
+            font-size: 22px;
+            color: var(--color-cyan);
+        }
+
+        .msg-box {
+            flex: 1;
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: 18px;
+            padding: 18px;
+        }
+
+        .msg-box p {
+            font-size: 13px;
+            line-height: 1.7;
+            color: var(--text-light);
+        }
+
+        .msg-box a {
+            color: var(--neon-cyan);
+            text-decoration: none;
+            border-bottom: 1px dashed var(--neon-cyan);
+        }
+
+        /* Sources */
+        .sources {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-glass);
+        }
+
+        .sources-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .source-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            background: rgba(168, 85, 247, 0.1);
+            border: 1px solid var(--border-glass);
+            border-radius: 20px;
+            font-size: 11px;
+            color: var(--text-gray);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .source-btn:hover {
+            background: var(--gradient-purple);
+            color: white;
+            border-color: transparent;
+        }
+
+        .source-btn i {
+            color: var(--neon-purple);
+        }
+
+        .msg-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .msg-actions button {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: rgba(168, 85, 247, 0.1);
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .msg-actions button:hover {
+            background: var(--gradient-purple);
+            color: white;
+        }
+
+        /* Chat Input */
+        .chat-input {
+            display: flex;
+            gap: 12px;
+            margin-top: 18px;
+            padding: 12px 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: 30px;
+            transition: all 0.3s;
+        }
+
+        .chat-input:focus-within {
+            border-color: rgba(124, 58, 237, 0.5);
+        }
+
+        .input-avatar {
+            width: 38px;
+            height: 38px;
+            background: var(--bg-glass);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+        }
+
+        .chat-input input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-white);
+            font-size: 14px;
+            outline: none;
+        }
+
+        .chat-input input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .send-btn {
+            width: 46px;
+            height: 46px;
+            background: var(--gradient-purple);
+            border: none;
+            border-radius: 50%;
+            color: var(--text-heading);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: var(--glow-purple);
+        }
+
+        .send-btn:hover {
+            transform: scale(1.06);
+        }
+
+        /* ========== KNOWLEDGE GRAPH ========== */
+        .graph-container {
+            height: 340px;
+            position: relative;
+            background: radial-gradient(ellipse at center, rgba(28, 38, 76, 0.9) 0%, rgba(13, 16, 40, 0.95) 100%);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        /* Graph Lines */
+        .graph-lines {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+        }
+
+        .graph-line {
+            stroke: rgba(124, 58, 237, 0.25);
+            stroke-width: 1.5;
+            stroke-dasharray: 5, 5;
+        }
+
+        /* Graph Nodes */
+        .graph-node {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .graph-node:hover {
+            transform: scale(1.1);
+        }
+
+        .node-circle {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            border: 2px solid var(--border-glass);
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .graph-node:hover .node-circle {
+            border-color: rgba(168, 132, 252, 0.6);
+        }
+
+        .node-circle.main {
+            width: 78px;
+            height: 78px;
+            background: linear-gradient(135deg, var(--color-node-center), var(--primary-purple));
+            font-size: 30px;
+            border-color: rgba(236, 72, 153, 0.4);
+        }
+
+        .node-circle.blue { background: linear-gradient(135deg, var(--color-documents), #0EA5E9); color: var(--text-heading); }
+        .node-circle.orange { background: var(--gradient-yellow); color: #1E293B; }
+        .node-circle.green { background: linear-gradient(135deg, var(--color-relations), var(--color-success)); color: var(--text-heading); }
+        .node-circle.pink { background: linear-gradient(135deg, var(--color-node-concept), var(--color-node-center)); color: var(--text-heading); }
+
+        .node-label {
+            margin-top: 8px;
+            font-size: 11px;
+            color: var(--text-gray);
+            text-align: center;
+            max-width: 75px;
+            line-height: 1.3;
+        }
+
+        .graph-controls {
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .graph-btn {
+            width: 34px;
+            height: 34px;
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-glass);
+            border-radius: 10px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .graph-btn:hover {
+            background: var(--gradient-primary);
+            color: var(--text-heading);
+            border-color: transparent;
+        }
+
+        /* ========== BOTTOM GRID ========== */
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.3fr 1fr;
+            gap: 25px;
+        }
+
+        /* Chart */
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .chart-header h3 {
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chart-header h3 i {
+            color: var(--neon-purple);
+        }
+
+        .chart-select {
+            padding: 7px 14px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: 10px;
+            color: var(--text-gray);
+            font-size: 12px;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .chart-container {
+            height: 130px;
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+            padding-top: 15px;
+        }
+
+        .chart-bar {
+            flex: 1;
+            background: var(--gradient-primary);
+            border-radius: 8px 8px 0 0;
+            transition: filter 0.2s ease;
+            position: relative;
+        }
+
+        .chart-bar:hover {
+            filter: brightness(1.15);
+        }
+
+        /* Entity Tags */
+        .entity-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .entity-tag {
+            padding: 10px 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: 25px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .entity-tag:hover {
+            transform: scale(1.03);
+        }
+
+        .entity-tag.purple { background: rgba(124, 58, 237, 0.15); border-color: rgba(124, 58, 237, 0.35); color: var(--purple-highlight); }
+        .entity-tag.blue { background: rgba(56, 189, 248, 0.15); border-color: rgba(56, 189, 248, 0.35); color: var(--color-documents); }
+        .entity-tag.pink { background: rgba(236, 72, 153, 0.15); border-color: rgba(236, 72, 153, 0.35); color: var(--color-pink); }
+        .entity-tag.cyan { background: rgba(45, 212, 191, 0.15); border-color: rgba(45, 212, 191, 0.35); color: var(--color-cyan); }
+        .entity-tag.orange { background: rgba(251, 191, 36, 0.15); border-color: rgba(251, 191, 36, 0.35); color: var(--color-gold); }
+
+        /* Activity */
+        .activity-list { max-height: 160px; overflow-y: auto; }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-glass);
+        }
+
+        .activity-item:last-child { border-bottom: none; }
+
+        .activity-dot {
+            width: 10px;
+            height: 10px;
+            background: var(--color-success);
+            border-radius: 50%;
+        }
+
+        .activity-text {
+            flex: 1;
+            font-size: 12px;
+            color: var(--text-gray);
+        }
+
+        .activity-time {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(124, 58, 237, 0.3); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--primary-purple); }
+
+        /* Responsive */
+        @media (max-width: 1400px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .bottom-grid { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 1100px) {
+            .content-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 900px) {
+            .sidebar { transform: translateX(-100%); }
+            .main { margin-left: 0; }
+            .bottom-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="stars"></div>
+
+    <div class="app">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 50 50" fill="none">
+                        <circle cx="25" cy="25" r="9" fill="url(#lg)"/>
+                        <circle cx="10" cy="10" r="5" fill="#EC4899"/>
+                        <circle cx="40" cy="10" r="4" fill="#A855F7"/>
+                        <circle cx="10" cy="40" r="4" fill="#2DD4BF"/>
+                        <circle cx="40" cy="40" r="5" fill="#FBBF24"/>
+                        <line x1="19" y1="19" x2="13" y2="13" stroke="#7C3AED" stroke-width="1.5"/>
+                        <line x1="31" y1="19" x2="37" y2="13" stroke="#7C3AED" stroke-width="1.5"/>
+                        <line x1="19" y1="31" x2="13" y2="37" stroke="#7C3AED" stroke-width="1.5"/>
+                        <line x1="31" y1="31" x2="37" y2="37" stroke="#7C3AED" stroke-width="1.5"/>
+                        <defs><linearGradient id="lg" x1="16" y1="16" x2="34" y2="34"><stop stop-color="#EC4899"/><stop offset="0.5" stop-color="#7C3AED"/><stop offset="1" stop-color="#FBBF24"/></linearGradient></defs>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <h1>GraphRAG</h1>
+                    <p>Tri thức kết nối<br>Sức mạnh trả lời</p>
+                </div>
+            </div>
+
+            <nav class="nav-menu">
+                <div class="nav-item active"><i class="fas fa-home"></i><span>Trang chủ</span></div>
+                <div class="nav-item"><i class="fas fa-comments"></i><span>Hỏi đáp</span></div>
+                <div class="nav-item"><i class="fas fa-search"></i><span>Khám phá tri thức</span></div>
+                <div class="nav-item"><i class="fas fa-folder"></i><span>Quản lý tài liệu</span></div>
+                <div class="nav-item"><i class="fas fa-project-diagram"></i><span>Đồ thị tri thức</span></div>
+                <div class="nav-item"><i class="fas fa-chart-line"></i><span>Thống kê</span></div>
+                <div class="nav-item"><i class="fas fa-cog"></i><span>Cài đặt</span></div>
+                <div class="nav-item"><i class="fas fa-info-circle"></i><span>Giới thiệu</span></div>
+            </nav>
+
+            <div class="lotus"></div>
+
+            <div class="sidebar-footer">
+                <h4>Dự án GraphRAG</h4>
+                <p>Hệ thống hỏi đáp thông minh dựa trên Đồ thị tri thức</p>
+            </div>
+            <div class="version">v1.0.0</div>
+        </aside>
+
+        <!-- MAIN -->
+        <main class="main">
+            <!-- HEADER -->
+            <header class="header">
+                <div class="flag-bg"></div>
+                <div class="hcm-portrait"></div>
+                <div class="header-content">
+                    <div class="header-top">
+                        <div class="header-title">
+                            <h1>Chào mừng đến với<br>hệ thống <span>GraphRAG!</span></h1>
+                            <p>Khám phá tri thức từ Giáo trình Tư tưởng Hồ Chí Minh<br>với sức mạnh của Đồ thị tri thức và AI</p>
+                        </div>
+                        <div class="header-actions">
+                            <div class="theme-toggle">
+                                <button id="lightBtn"><i class="fas fa-sun"></i></button>
+                                <button id="darkBtn" class="active"><i class="fas fa-moon"></i></button>
+                            </div>
+                            <div class="user-profile">
+                                <div class="user-avatar">H</div>
+                                <span class="user-name">Hòa Đào Xuân</span>
+                                <i class="fas fa-chevron-down" style="color:var(--text-muted);font-size:10px;margin-left:5px;"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="status-badges">
+                        <div class="status-badge"><span class="dot"></span>Hệ thống đang hoạt động</div>
+                        <div class="status-badge llm"><i class="fas fa-robot"></i>LLM: Qwen2.5:3B (Local)</div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- STATS -->
+            <div class="stats-grid">
+                <div class="stat-card purple">
+                    <div class="stat-left">
+                        <div class="stat-icon"><i class="fas fa-file-alt"></i></div>
+                        <div class="stat-info"><h3>293</h3><p>Trang tài liệu</p></div>
+                    </div>
+                    <div class="stat-chart"><svg viewBox="0 0 85 45"><path d="M0,35 Q20,20 42,28 T85,15" fill="none" stroke="#A855F7" stroke-width="2.5"/></svg></div>
+                </div>
+                <div class="stat-card cyan">
+                    <div class="stat-left">
+                        <div class="stat-icon"><i class="fas fa-cube"></i></div>
+                        <div class="stat-info"><h3>365</h3><p>Thực thể</p></div>
+                    </div>
+                    <div class="stat-chart"><svg viewBox="0 0 85 45"><path d="M0,30 Q22,15 42,25 T85,10" fill="none" stroke="#38BDF8" stroke-width="2.5"/></svg></div>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-left">
+                        <div class="stat-icon"><i class="fas fa-link"></i></div>
+                        <div class="stat-info"><h3>340</h3><p>Quan hệ</p></div>
+                    </div>
+                    <div class="stat-chart"><svg viewBox="0 0 85 45"><path d="M0,25 Q22,38 42,20 T85,30" fill="none" stroke="#2DD4BF" stroke-width="2.5"/></svg></div>
+                </div>
+                <div class="stat-card yellow">
+                    <div class="stat-left">
+                        <div class="stat-icon"><i class="fas fa-bolt"></i></div>
+                        <div class="stat-info"><h3>1.42s</h3><p>Thời gian phản hồi TB</p></div>
+                    </div>
+                    <div class="stat-chart"><svg viewBox="0 0 85 45"><path d="M0,20 Q22,32 42,18 T85,28" fill="none" stroke="#FBBF24" stroke-width="2.5"/></svg></div>
+                </div>
+            </div>
+
+            <!-- CONTENT -->
+            <div class="content">
+                <div class="content-grid">
+                    <!-- CHAT -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-star star"></i> Hỏi đáp cùng GraphRAG</h3>
+                            <div class="card-action">Ví dụ câu hỏi <i class="fas fa-chevron-down"></i></div>
+                        </div>
+                        <div class="chat-container">
+                            <div class="chat-messages">
+                                <div class="message user">
+                                    <div class="msg-bubble">Tư tưởng Hồ Chí Minh về độc lập dân tộc được thể hiện như thế nào?</div>
+                                </div>
+                                <div class="message assistant">
+                                    <div class="bot-avatar"><i class="fas fa-robot"></i></div>
+                                    <div class="msg-box">
+                                        <p>Tư tưởng Hồ Chí Minh về độc lập dân tộc được thể hiện qua việc khẳng định quyền tự quyết của dân tộc Việt Nam, gắn liền với <a href="#">chủ nghĩa xã hội</a> và hòa bình thế giới...</p>
+                                        <div class="sources">
+                                            <span class="sources-label"><i class="fas fa-bookmark"></i> Trích dẫn nguồn (3)</span>
+                                            <div class="source-btn"><i class="fas fa-file-alt"></i> Trang 45</div>
+                                            <div class="source-btn"><i class="fas fa-file-alt"></i> Trang 52</div>
+                                            <div class="source-btn"><i class="fas fa-file-alt"></i> Trang 67</div>
+                                        </div>
+                                        <div class="msg-actions">
+                                            <button title="Sao chép"><i class="far fa-copy"></i></button>
+                                            <button title="Thích"><i class="far fa-thumbs-up"></i></button>
+                                            <button title="Không thích"><i class="far fa-thumbs-down"></i></button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="chat-input">
+                                <div class="input-avatar"><i class="far fa-user"></i></div>
+                                <input type="text" placeholder="Đặt câu hỏi của bạn..." id="questionInput">
+                                <button class="send-btn" id="sendBtn"><i class="fas fa-paper-plane"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KNOWLEDGE GRAPH -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-project-diagram graph"></i> Đồ thị tri thức</h3>
+                            <div class="card-action">Xem chi tiết <i class="fas fa-arrow-right"></i></div>
+                        </div>
+                        <div class="graph-container">
+                            <svg class="graph-lines" viewBox="0 0 400 320">
+                                <line class="graph-line" x1="200" y1="160" x2="70" y2="55"/>
+                                <line class="graph-line" x1="200" y1="160" x2="330" y2="55"/>
+                                <line class="graph-line" x1="200" y1="160" x2="50" y2="160"/>
+                                <line class="graph-line" x1="200" y1="160" x2="350" y2="160"/>
+                                <line class="graph-line" x1="200" y1="160" x2="130" y2="280"/>
+                            </svg>
+                            <div class="graph-node" style="top:50%;left:50%;transform:translate(-50%,-50%);">
+                                <div class="node-circle main"><i class="fas fa-star"></i></div>
+                                <span class="node-label">Hồ Chí Minh</span>
+                            </div>
+                            <div class="graph-node" style="top:10%;left:18%;">
+                                <div class="node-circle blue"><i class="fas fa-tv"></i></div>
+                                <span class="node-label">Tư tưởng</span>
+                            </div>
+                            <div class="graph-node" style="top:10%;left:82%;">
+                                <div class="node-circle orange"><i class="fas fa-users"></i></div>
+                                <span class="node-label">Lãnh đạo</span>
+                            </div>
+                            <div class="graph-node" style="top:50%;left:8%;">
+                                <div class="node-circle green"><i class="fas fa-flag"></i></div>
+                                <span class="node-label">Cách mạng</span>
+                            </div>
+                            <div class="graph-node" style="top:50%;left:92%;">
+                                <div class="node-circle pink"><i class="fas fa-star"></i></div>
+                                <span class="node-label">Độc lập<br>dân tộc</span>
+                            </div>
+                            <div class="graph-node" style="top:88%;left:32%;">
+                                <div class="node-circle orange"><i class="fas fa-users"></i></div>
+                                <span class="node-label">Nhân dân</span>
+                            </div>
+                            <div class="graph-controls">
+                                <button class="graph-btn"><i class="fas fa-plus"></i></button>
+                                <button class="graph-btn"><i class="fas fa-minus"></i></button>
+                                <button class="graph-btn"><i class="fas fa-crosshairs"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BOTTOM GRID -->
+                <div class="bottom-grid">
+                    <!-- CHART -->
+                    <div class="card">
+                        <div class="chart-header">
+                            <h3><i class="fas fa-chart-bar"></i> Thống kê hệ thống</h3>
+                            <select class="chart-select"><option>7 ngày</option><option>30 ngày</option></select>
+                        </div>
+                        <div class="chart-container">
+                            <div class="chart-bar" style="height:55%;"></div>
+                            <div class="chart-bar" style="height:78%;"></div>
+                            <div class="chart-bar" style="height:42%;"></div>
+                            <div class="chart-bar" style="height:92%;"></div>
+                            <div class="chart-bar" style="height:65%;"></div>
+                            <div class="chart-bar" style="height:48%;"></div>
+                            <div class="chart-bar" style="height:85%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- ENTITIES -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-star star"></i> Các thực thể phổ biến</h3>
+                        </div>
+                        <div class="entity-tags">
+                            <span class="entity-tag purple">Hồ Chí Minh</span>
+                            <span class="entity-tag blue">Độc lập</span>
+                            <span class="entity-tag pink">Chủ nghĩa xã hội</span>
+                            <span class="entity-tag cyan">Việt Nam</span>
+                            <span class="entity-tag orange">Nhân dân</span>
+                        </div>
+                    </div>
+
+                    <!-- ACTIVITY -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-clock" style="color:var(--neon-cyan);"></i> Hoạt động gần đây</h3>
+                            <div class="card-action">Xem tất cả <i class="fas fa-arrow-right"></i></div>
+                        </div>
+                        <div class="activity-list">
+                            <div class="activity-item">
+                                <span class="activity-dot"></span>
+                                <span class="activity-text">Truy vấn: Tư tưởng Hồ Chí Minh về hòa bình</span>
+                                <span class="activity-time">2 phút trước</span>
+                            </div>
+                            <div class="activity-item">
+                                <span class="activity-dot"></span>
+                                <span class="activity-text">Truy vấn: Độc lập dân tộc là gì?</span>
+                                <span class="activity-time">5 phút trước</span>
+                            </div>
+                            <div class="activity-item">
+                                <span class="activity-dot"></span>
+                                <span class="activity-text">Truy vấn: Chủ nghĩa xã hội ở Việt Nam</span>
+                                <span class="activity-time">8 phút trước</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Navigation
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Theme Toggle
+        const lightBtn = document.getElementById('lightBtn');
+        const darkBtn = document.getElementById('darkBtn');
+
+        lightBtn.addEventListener('click', () => {
+            document.body.classList.add('light-theme');
+            lightBtn.classList.add('active');
+            darkBtn.classList.remove('active');
+        });
+
+        darkBtn.addEventListener('click', () => {
+            document.body.classList.remove('light-theme');
+            darkBtn.classList.add('active');
+            lightBtn.classList.remove('active');
+        });
+
+        // Send Message to the local GraphRAG API
+        const API_BASE = 'http://127.0.0.1:8765';
+        const chatMessages = document.querySelector('.chat-messages');
+
+        function appendChatMessage(role, text, response = null) {
+            const message = document.createElement('div');
+            message.className = 'message ' + role;
+            if (role === 'user') {
+                const bubble = document.createElement('div');
+                bubble.className = 'msg-bubble';
+                bubble.textContent = text;
+                message.appendChild(bubble);
+            } else {
+                const avatar = document.createElement('div');
+                avatar.className = 'bot-avatar';
+                avatar.innerHTML = '<i class="fas fa-robot"></i>';
+                const box = document.createElement('div');
+                box.className = 'msg-box';
+                const answer = document.createElement('p');
+                answer.textContent = text;
+                box.appendChild(answer);
+
+                if (response) {
+                    const sources = document.createElement('div');
+                    sources.className = 'sources';
+                    const label = document.createElement('span');
+                    label.className = 'sources-label';
+                    label.innerHTML = '<i class="fas fa-bookmark"></i> Nguồn (' + (response.sources || []).length + ')';
+                    sources.appendChild(label);
+                    (response.sources || []).forEach(source => {
+                        const sourceButton = document.createElement('div');
+                        sourceButton.className = 'source-btn';
+                        sourceButton.textContent = source;
+                        sources.appendChild(sourceButton);
+                    });
+                    box.appendChild(sources);
+
+                    const meta = document.createElement('small');
+                    meta.className = 'response-meta';
+                    meta.textContent = 'Trạng thái: ' + (response.status || 'N/A') +
+                        ' · Độ tin cậy: ' + Math.round((response.confidence || 0) * 100) + '%' +
+                        ' · ' + (response.processing_time_ms || 0) + ' ms';
+                    box.appendChild(meta);
+                }
+                message.appendChild(avatar);
+                message.appendChild(box);
+            }
+            chatMessages.appendChild(message);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            return message;
+        }
+
+        async function askGraphRAG() {
+            const input = document.getElementById('questionInput');
+            const sendButton = document.getElementById('sendBtn');
+            const question = input.value.trim();
+            if (!question) return;
+
+            appendChatMessage('user', question);
+            input.value = '';
+            sendButton.disabled = true;
+            sendButton.style.opacity = '0.5';
+            const pending = appendChatMessage('assistant', 'Đang truy xuất tài liệu và sinh câu trả lời...');
+
+            try {
+                const response = await fetch(API_BASE + '/api/query', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({question})
+                });
+                const data = await response.json();
+                pending.remove();
+                if (!response.ok) throw new Error(data.detail || data.error || 'API error');
+                appendChatMessage('assistant', data.answer || 'Hệ thống không trả về câu trả lời.', data);
+            } catch (error) {
+                pending.remove();
+                appendChatMessage('assistant', 'Không thể kết nối GraphRAG API: ' + error.message);
+            } finally {
+                sendButton.disabled = false;
+                sendButton.style.opacity = '1';
+                input.focus();
+            }
+        }
+
+        document.getElementById('sendBtn').addEventListener('click', askGraphRAG);
+
+        document.getElementById('questionInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                document.getElementById('sendBtn').click();
+            }
+        });
+
+        // Entity Tags Click
+        document.querySelectorAll('.entity-tag').forEach(tag => {
+            tag.addEventListener('click', function() {
+                alert('Tìm kiếm thực thể: ' + this.textContent);
+            });
+        });
+    </script>
+</body>
+</html>

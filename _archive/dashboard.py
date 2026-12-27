@@ -19,10 +19,83 @@ from pipeline_common import (
 
 ROOT = Path(__file__).resolve().parent
 INDEX = ROOT / "dashboard" / "index.html"
+PPR_INDEX = ROOT / "dashboard" / "ppr_test.html"
 GRAPH_DIR = PROJECT_DIR / "graph_bfs"
 ENGINE = None
 LOCK = threading.Lock()
 QUERY_LOCK = threading.Lock()
+
+PPR_GRAPH = None
+PPR_LOCK = threading.Lock()
+
+
+def ppr_graph():
+    """Tải đồ thị tri thức đã làm sạch (dùng cho pipeline PPR), chỉ tải một lần."""
+    global PPR_GRAPH
+    if PPR_GRAPH is None:
+        with PPR_LOCK:
+            if PPR_GRAPH is None:
+                graph_path = GRAPH_DIR / "knowledge_graph_aligned.gpickle"
+                if not graph_path.exists():
+                    graph_path = GRAPH_DIR / "knowledge_graph.gpickle"
+                with graph_path.open("rb") as stream:
+                    PPR_GRAPH = pickle.load(stream)
+    return PPR_GRAPH
+
+
+def ppr_query(body):
+    """Chạy toàn bộ pipeline PPR: trích xuất entity -> khớp mờ -> PPR -> lấy context -> sinh câu trả lời."""
+    question = str(body.get("question", "")).strip()
+    if not question:
+        raise ValueError("Câu hỏi không được để trống.")
+    top_k = max(1, min(20, int(body.get("top_k", 5))))
+    max_chunks = max(1, min(20, int(body.get("max_chunks", 7))))
+
+    with QUERY_LOCK:
+        started = time.perf_counter()
+        G = ppr_graph()
+
+        try:
+            extracted_entities = core.extract_entities_from_query(question)
+        except Exception as exc:
+            extracted_entities = []
+            print(f"[-] Lỗi khi trích xuất thực thể: {exc}")
+
+        try:
+            matched_nodes = core.match_entities_to_graph(extracted_entities, G, threshold=85)
+        except Exception as exc:
+            matched_nodes = []
+            print(f"[-] Lỗi khi khớp mờ thực thể với đồ thị: {exc}")
+
+        try:
+            ppr_top_nodes = core.ppr_graph_traversal(G, matched_nodes, top_k=top_k)
+        except Exception as exc:
+            ppr_top_nodes = []
+            print(f"[-] Lỗi khi chạy PPR: {exc}")
+
+        try:
+            retrieved_chunks = core.retrieve_context_from_nodes(G, ppr_top_nodes)
+        except Exception as exc:
+            retrieved_chunks = []
+            print(f"[-] Lỗi khi truy xuất nội dung văn bản: {exc}")
+
+        used_chunks = retrieved_chunks[:max_chunks]
+        try:
+            generated_answer = core.generate_answer_with_context(question, used_chunks)
+        except Exception as exc:
+            generated_answer = "Dữ liệu hiện tại của hệ thống không đủ thông tin để trả lời câu hỏi này."
+            print(f"[-] Lỗi khi sinh câu trả lời: {exc}")
+
+        return {
+            "question": question,
+            "extracted_entities": extracted_entities,
+            "matched_nodes": matched_nodes,
+            "ppr_top_nodes": [[node, score] for node, score in ppr_top_nodes],
+            "retrieved_chunks": retrieved_chunks,
+            "used_chunks_count": len(used_chunks),
+            "generated_answer": generated_answer,
+            "elapsed": round(time.perf_counter() - started, 1),
+        }
 
 
 def load_json(path, default):
@@ -146,6 +219,7 @@ def passage_payload(passage, retrieval, result, has_reranker=False):
 
 
 def query(body, answer_requested=True):
+    from query_trace import emit as trace_emit, enabled as trace_enabled
     global ENGINE
     question = str(body.get("question", "")).strip()
     if not question: raise ValueError("Câu hỏi không được để trống.")
@@ -153,6 +227,8 @@ def query(body, answer_requested=True):
         started = time.perf_counter(); sources = max(3, min(10, int(body.get("sources", 6))))
         rag = engine()
         retrieval = rag.retrieve(question, k_final=sources)
+        if trace_enabled():
+            trace_emit("dashboard.before_sort", passages=retrieval.get("passages", []))
         retrieval["passages"] = sorted(
             retrieval.get("passages", []),
             key=lambda passage: float(passage["score"]) if passage.get("score") is not None else -1.0,
@@ -161,6 +237,8 @@ def query(body, answer_requested=True):
         for index, passage in enumerate(retrieval["passages"], start=1):
             passage["n"] = index
         graph = graph_data(rag, retrieval)
+        if trace_enabled():
+            trace_emit("dashboard.after_sort", passages=retrieval.get("passages", []))
         if answer_requested:
             rag.embed = None; ENGINE = None; release_memory(); ensure_ollama()
             result = rag.answer(question, ret=retrieval, model=CONFIG["model"], judge_model=CONFIG["model"])
@@ -169,6 +247,9 @@ def query(body, answer_requested=True):
                       "abstain_reason": retrieval.get("abstain_reason", ""), "claims": []}
         passages = [passage_payload(p, retrieval, result, has_reranker=rag.reranker is not None)
                     for p in retrieval.get("passages", [])]
+        if trace_enabled():
+            trace_emit("dashboard.final", answer=result.get("answer"), claims=result.get("claims", []),
+                       dropped=result.get("dropped", []), passages=passages)
         return {"answer": result.get("answer", ""), "abstained": result.get("abstained", False),
                 "reason": result.get("abstain_reason", ""), "claims": result.get("claims", []),
                 "passages": passages, "graph": graph,
@@ -189,15 +270,21 @@ class Handler(BaseHTTPRequestHandler):
         path = urlparse(self.path).path
         if path == "/api/status": return self.json(status())
         if path == "/api/overview": return self.json(overview())
+        if path in ("/ppr", "/ppr.html", "/ppr_test.html"):
+            raw = PPR_INDEX.read_bytes(); self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(raw))); self.end_headers(); return self.wfile.write(raw)
         if path not in ("/", "/index.html"): return self.send_error(404)
         raw = INDEX.read_bytes(); self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(raw))); self.end_headers(); self.wfile.write(raw)
     def do_POST(self):
         path = urlparse(self.path).path
-        if path not in ("/api/query", "/api/retrieve"): return self.send_error(404)
+        if path not in ("/api/query", "/api/retrieve", "/api/ppr_query"): return self.send_error(404)
         try:
             body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))).decode("utf-8"))
-            self.json(query(body, answer_requested=path == "/api/query"))
+            if path == "/api/ppr_query":
+                self.json(ppr_query(body))
+            else:
+                self.json(query(body, answer_requested=path == "/api/query"))
         except ValueError as exc: self.json({"error": str(exc)}, 400)
         except Exception as exc: self.json({"error": str(exc), "type": type(exc).__name__}, 500)
 

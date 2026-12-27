@@ -1,0 +1,14 @@
+{"kind": "entity", "before": "Hồ Chí Minh ra đi tìm đường cứu nước", "after": "", "action": "rejected"}
+{"kind": "entity", "before": "vai trò lãnh đạo của Đảng Cộng sản Việt Nam", "after": "", "action": "rejected"}
+{"kind": "entity", "before": "sức mạnh dân tộc với sức mạnh của thời đại", "after": "", "action": "rejected"}
+{"kind": "entity", "before": "Đức", "after": "", "action": "rejected"}
+{"kind": "entity", "before": "Đức", "after": "", "action": "rejected"}
+{"kind": "entity", "before": "Trung với nước, hiếu với dân", "after": "", "action": "rejected"}
+{"kind": "relation", "before": {"head": "hồ chí minh", "tail": "hồ chí minh ra đi tìm đường cứu nước", "relation": "ra đi tìm đường cứu nước"}, "action": "rejected_missing_entity"}
+{"kind": "relation", "before": {"head": "đảng cộng sản việt nam", "tail": "vai trò lãnh đạo của đảng cộng sản việt nam", "relation": "là"}, "action": "rejected_missing_entity"}
+{"kind": "relation", "before": {"head": "đảng cộng sản việt nam", "tail": "sức mạnh dân tộc với sức mạnh của thời đại", "relation": "đồng thời xác định"}, "action": "rejected_missing_entity"}
+{"kind": "relation", "before": "được bầu làm", "after": "bầu làm", "action": "normalized"}
+{"kind": "relation", "before": {"head": "đức", "tail": "nếp ăn ở", "relation": "bao gồm"}, "action": "rejected_missing_entity"}
+{"kind": "relation", "before": {"head": "đức", "tail": "sinh hoạt hằng ngày", "relation": "bao gồm"}, "action": "rejected_missing_entity"}
+{"kind": "relation", "before": {"head": "hồ chí minh", "tail": "trung với nước, hiếu với dân", "relation": "được sử dụng với những nội dung mới"}, "action": "rejected_missing_entity"}
+{"kind": "relation", "before": "đã đào tạo", "after": "đào tạo", "action": "normalized"}

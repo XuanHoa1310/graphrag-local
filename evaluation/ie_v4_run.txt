@@ -1,0 +1,422 @@
+{
+  "extraction_e135835eec9551ba": {
+    "mention_detection": {
+      "exact": {
+        "tp": 1,
+        "predicted": 2,
+        "gold": 76,
+        "precision": 0.5,
+        "recall": 0.013157894736842105,
+        "f1": 0.025641025641025637
+      },
+      "overlap": {
+        "tp": 2,
+        "predicted": 2,
+        "gold": 76,
+        "precision": 1.0,
+        "recall": 0.02631578947368421,
+        "f1": 0.05128205128205127
+      },
+      "exact_matches": 1,
+      "overlap_only_matches": 1
+    },
+    "entity_typing_after_alignment": {
+      "tp": 1,
+      "predicted": 2,
+      "gold": 76,
+      "precision": 0.5,
+      "recall": 0.013157894736842105,
+      "f1": 0.025641025641025637
+    },
+    "relation_after_entity_alignment": {
+      "strict_raw": {
+        "tp": 0,
+        "predicted": 1,
+        "gold": 33,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "strict_normalized": {
+        "tp": 0,
+        "predicted": 1,
+        "gold": 33,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "semantic_alias": {
+        "tp": 0,
+        "predicted": 1,
+        "gold": 33,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "taxonomy_compatible": {
+        "tp": 0,
+        "predicted": 1,
+        "gold": 33,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "reversed_direction": {
+        "count": 0,
+        "gold": 33
+      }
+    },
+    "system_entity_count": 2,
+    "system_relation_count": 1
+  },
+  "recall_e135835eec9551ba": {
+    "mention_detection": {
+      "exact": {
+        "tp": 8,
+        "predicted": 18,
+        "gold": 76,
+        "precision": 0.4444444444444444,
+        "recall": 0.10526315789473684,
+        "f1": 0.1702127659574468
+      },
+      "overlap": {
+        "tp": 14,
+        "predicted": 18,
+        "gold": 76,
+        "precision": 0.7777777777777778,
+        "recall": 0.18421052631578946,
+        "f1": 0.2978723404255319
+      },
+      "exact_matches": 8,
+      "overlap_only_matches": 6
+    },
+    "entity_typing_after_alignment": {
+      "tp": 6,
+      "predicted": 14,
+      "gold": 76,
+      "precision": 0.42857142857142855,
+      "recall": 0.07894736842105263,
+      "f1": 0.13333333333333333
+    },
+    "relation_after_entity_alignment": {
+      "strict_raw": {
+        "tp": 1,
+        "predicted": 9,
+        "gold": 33,
+        "precision": 0.1111111111111111,
+        "recall": 0.030303030303030304,
+        "f1": 0.047619047619047616
+      },
+      "strict_normalized": {
+        "tp": 1,
+        "predicted": 9,
+        "gold": 33,
+        "precision": 0.1111111111111111,
+        "recall": 0.030303030303030304,
+        "f1": 0.047619047619047616
+      },
+      "semantic_alias": {
+        "tp": 0,
+        "predicted": 9,
+        "gold": 33,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "taxonomy_compatible": {
+        "tp": 0,
+        "predicted": 9,
+        "gold": 33,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "reversed_direction": {
+        "count": 0,
+        "gold": 33
+      }
+    },
+    "system_entity_count": 18,
+    "system_relation_count": 9
+  },
+  "recall_w1_e135835eec9551ba": {
+    "mention_detection": {
+      "exact": {
+        "tp": 0,
+        "predicted": 0,
+        "gold": 76,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "overlap": {
+        "tp": 0,
+        "predicted": 0,
+        "gold": 76,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "exact_matches": 0,
+      "overlap_only_matches": 0
+    },
+    "entity_typing_after_alignment": {
+      "tp": 0,
+      "predicted": 0,
+      "gold": 76,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "relation_after_entity_alignment": {
+      "strict_raw": {
+        "tp": 0,
+        "predicted": 0,
+        "gold": 33,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "strict_normalized": {
+        "tp": 0,
+        "predicted": 0,
+        "gold": 33,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "semantic_alias": {
+        "tp": 0,
+        "predicted": 0,
+        "gold": 33,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "taxonomy_compatible": {
+        "tp": 0,
+        "predicted": 0,
+        "gold": 33,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "reversed_direction": {
+        "count": 0,
+        "gold": 33
+      }
+    },
+    "system_entity_count": 0,
+    "system_relation_count": 0
+  },
+  "recall_w2_e135835eec9551ba": {
+    "mention_detection": {
+      "exact": {
+        "tp": 16,
+        "predicted": 24,
+        "gold": 76,
+        "precision": 0.6666666666666666,
+        "recall": 0.21052631578947367,
+        "f1": 0.32
+      },
+      "overlap": {
+        "tp": 18,
+        "predicted": 24,
+        "gold": 76,
+        "precision": 0.75,
+        "recall": 0.23684210526315788,
+        "f1": 0.36
+      },
+      "exact_matches": 16,
+      "overlap_only_matches": 2
+    },
+    "entity_typing_after_alignment": {
+      "tp": 15,
+      "predicted": 18,
+      "gold": 76,
+      "precision": 0.8333333333333334,
+      "recall": 0.19736842105263158,
+      "f1": 0.3191489361702128
+    },
+    "relation_after_entity_alignment": {
+      "strict_raw": {
+        "tp": 0,
+        "predicted": 12,
+        "gold": 33,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "strict_normalized": {
+        "tp": 0,
+        "predicted": 12,
+        "gold": 33,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "semantic_alias": {
+        "tp": 0,
+        "predicted": 12,
+        "gold": 33,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "taxonomy_compatible": {
+        "tp": 0,
+        "predicted": 12,
+        "gold": 33,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "reversed_direction": {
+        "count": 0,
+        "gold": 33
+      }
+    },
+    "system_entity_count": 24,
+    "system_relation_count": 12
+  },
+  "final_raw_checkpoints": {
+    "mention_detection": {
+      "exact": {
+        "tp": 19,
+        "predicted": 34,
+        "gold": 76,
+        "precision": 0.5588235294117647,
+        "recall": 0.25,
+        "f1": 0.34545454545454546
+      },
+      "overlap": {
+        "tp": 27,
+        "predicted": 34,
+        "gold": 76,
+        "precision": 0.7941176470588235,
+        "recall": 0.35526315789473684,
+        "f1": 0.4909090909090909
+      },
+      "exact_matches": 19,
+      "overlap_only_matches": 8
+    },
+    "entity_typing_after_alignment": {
+      "tp": 16,
+      "predicted": 27,
+      "gold": 76,
+      "precision": 0.5925925925925926,
+      "recall": 0.21052631578947367,
+      "f1": 0.3106796116504854
+    },
+    "relation_after_entity_alignment": {
+      "strict_raw": {
+        "tp": 1,
+        "predicted": 17,
+        "gold": 33,
+        "precision": 0.058823529411764705,
+        "recall": 0.030303030303030304,
+        "f1": 0.04
+      },
+      "strict_normalized": {
+        "tp": 1,
+        "predicted": 17,
+        "gold": 33,
+        "precision": 0.058823529411764705,
+        "recall": 0.030303030303030304,
+        "f1": 0.04
+      },
+      "semantic_alias": {
+        "tp": 0,
+        "predicted": 17,
+        "gold": 33,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "taxonomy_compatible": {
+        "tp": 0,
+        "predicted": 17,
+        "gold": 33,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "reversed_direction": {
+        "count": 0,
+        "gold": 33
+      }
+    },
+    "system_entity_count": 34,
+    "system_relation_count": 17
+  },
+  "normalized_graph_diagnostic": {
+    "mention_detection": {
+      "exact": {
+        "tp": 25,
+        "predicted": 44,
+        "gold": 76,
+        "precision": 0.5681818181818182,
+        "recall": 0.32894736842105265,
+        "f1": 0.41666666666666674
+      },
+      "overlap": {
+        "tp": 30,
+        "predicted": 44,
+        "gold": 76,
+        "precision": 0.6818181818181818,
+        "recall": 0.39473684210526316,
+        "f1": 0.5
+      },
+      "exact_matches": 25,
+      "overlap_only_matches": 5
+    },
+    "entity_typing_after_alignment": {
+      "tp": 24,
+      "predicted": 30,
+      "gold": 76,
+      "precision": 0.8,
+      "recall": 0.3157894736842105,
+      "f1": 0.45283018867924535
+    },
+    "relation_after_entity_alignment": {
+      "strict_raw": {
+        "tp": 1,
+        "predicted": 22,
+        "gold": 33,
+        "precision": 0.045454545454545456,
+        "recall": 0.030303030303030304,
+        "f1": 0.03636363636363636
+      },
+      "strict_normalized": {
+        "tp": 1,
+        "predicted": 22,
+        "gold": 33,
+        "precision": 0.045454545454545456,
+        "recall": 0.030303030303030304,
+        "f1": 0.03636363636363636
+      },
+      "semantic_alias": {
+        "tp": 0,
+        "predicted": 22,
+        "gold": 33,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "taxonomy_compatible": {
+        "tp": 0,
+        "predicted": 22,
+        "gold": 33,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "reversed_direction": {
+        "count": 0,
+        "gold": 33
+      }
+    },
+    "system_entity_count": 44,
+    "system_relation_count": 22
+  }
+}

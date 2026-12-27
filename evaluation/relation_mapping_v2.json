@@ -1,0 +1,43 @@
+{
+  "schema_version": "relation-mapping-v2",
+  "purpose": "Controlled relation aliases and taxonomy mappings for layered IE evaluation.",
+  "system_taxonomy": ["RELATED_TO", "ASSOCIATED_WITH", "HAS_CHARACTERISTIC", "DEVELOPS", "AUTHORED", "SUPPORTS", "PART_OF", "CONDITION_FOR", "INFLUENCES", "PARTICIPATES_IN", "CAUSES", "OCCURS_IN", "OPPOSES", "LEADS_TO", "LOCATED_IN", "GUARANTEES"],
+  "gold_to_system": {
+    "gắn liền với": ["ASSOCIATED_WITH"],
+    "bắt nguồn từ": ["CAUSES", "DEVELOPS"],
+    "thúc đẩy": ["INFLUENCES"],
+    "tìm thấy con đường cứu nước ở": ["INFLUENCES", "RELATED_TO"],
+    "viết": ["AUTHORED", "DEVELOPS"],
+    "bảo vệ": ["SUPPORTS"],
+    "lãnh đạo": ["INFLUENCES"],
+    "đi theo": ["LEADS_TO"],
+    "xâm lược": ["OPPOSES"],
+    "khẳng định phương hướng": ["SUPPORTS"],
+    "khuyến khích học tập": ["INFLUENCES"],
+    "theo đuổi": ["SUPPORTS"],
+    "là điều kiện tiên quyết của": ["CONDITION_FOR", "LEADS_TO"],
+    "bảo đảm": ["GUARANTEES", "SUPPORTS"],
+    "cần có": ["HAS_CHARACTERISTIC"],
+    "làm nền tảng cho": ["CONDITION_FOR", "PART_OF"],
+    "quan trọng hơn": ["RELATED_TO"],
+    "là phẩm chất của": ["HAS_CHARACTERISTIC"],
+    "phát triển": ["DEVELOPS"],
+    "đào tạo": ["DEVELOPS"],
+    "chú trọng": ["SUPPORTS"],
+    "làm gương cho": ["INFLUENCES"],
+    "họp": ["OCCURS_IN"],
+    "được bầu làm": ["PARTICIPATES_IN"],
+    "quản lý bằng": ["RELATED_TO"]
+  },
+  "relation_aliases": {
+    "viết": ["viết", "đã viết", "biên soạn", "soạn thảo", "sáng tác"],
+    "tìm thấy con đường cứu nước ở": ["tìm thấy", "tìm thấy ở", "tìm ra con đường", "tìm thấy con đường cứu nước ở"],
+    "gắn liền với": ["gắn với", "gắn liền với", "liên hệ chặt chẽ với", "thống nhất với", "kết hợp với"],
+    "là điều kiện tiên quyết của": ["là điều kiện của", "là điều kiện tiên quyết của", "điều kiện để thực hiện"],
+    "bảo đảm": ["bảo đảm", "đảm bảo", "bảo vệ", "làm cơ sở bảo đảm"],
+    "đào tạo": ["đào tạo", "giáo dục", "rèn luyện"],
+    "họp": ["họp", "họp phiên", "diễn ra phiên họp"]
+  },
+  "unmapped_policy": "No semantic match is awarded for an unmapped gold relation.",
+  "direction_policy": "Reversed head/tail pairs are reported separately and are not counted in the main semantic score."
+}

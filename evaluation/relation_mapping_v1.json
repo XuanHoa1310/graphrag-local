@@ -1,0 +1,38 @@
+{
+  "schema_version": "relation-mapping-v1",
+  "purpose": "Conservative semantic mapping for relaxed IE scoring; mappings are manually defined before scoring.",
+  "system_taxonomy": ["RELATED_TO", "HAS_CHARACTERISTIC", "DEVELOPS", "SUPPORTS", "PART_OF", "INFLUENCES", "PARTICIPATES_IN", "CAUSES", "OCCURS_IN", "OPPOSES", "LEADS_TO", "LOCATED_IN"],
+  "gold_to_system": {
+    "gắn liền với": ["PART_OF"],
+    "bắt nguồn từ": ["CAUSES", "DEVELOPS"],
+    "thúc đẩy": ["INFLUENCES"],
+    "tìm thấy con đường cứu nước ở": ["INFLUENCES"],
+    "viết": ["DEVELOPS"],
+    "bảo vệ": ["SUPPORTS"],
+    "lãnh đạo": ["INFLUENCES"],
+    "đi theo": ["LEADS_TO"],
+    "xâm lược": ["OPPOSES"],
+    "khẳng định phương hướng": ["SUPPORTS"],
+    "khuyến khích học tập": ["INFLUENCES"],
+    "theo đuổi": ["SUPPORTS"],
+    "là điều kiện tiên quyết của": ["LEADS_TO"],
+    "bảo đảm": ["SUPPORTS"],
+    "cần có": ["HAS_CHARACTERISTIC"],
+    "làm nền tảng cho": ["PART_OF"],
+    "quan trọng hơn": ["RELATED_TO"],
+    "là phẩm chất của": ["HAS_CHARACTERISTIC"],
+    "phát triển": ["DEVELOPS"],
+    "đào tạo": ["DEVELOPS"],
+    "chú trọng": ["SUPPORTS"],
+    "làm gương cho": ["INFLUENCES"],
+    "họp": ["OCCURS_IN"],
+    "được bầu làm": ["PARTICIPATES_IN"],
+    "quản lý bằng": ["RELATED_TO"]
+  },
+  "unmapped_policy": "If a gold label is absent, no relaxed match is awarded. Entity head/tail must still match exactly within the same chunk.",
+  "ambiguities": [
+    "bắt nguồn từ can mean CAUSES or DEVELOPS depending on direction; both are listed and require manual review.",
+    "gắn liền với is mapped to PART_OF because that is the converter's current rule, although it is not a strict meronym relation.",
+    "The mapping evaluates the converter taxonomy, not whether the taxonomy itself is philosophically optimal."
+  ]
+}
